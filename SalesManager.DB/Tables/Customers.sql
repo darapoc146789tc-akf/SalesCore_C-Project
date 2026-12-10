@@ -1,0 +1,15 @@
+﻿CREATE TABLE Customers (
+    CustomerID INT PRIMARY KEY IDENTITY(1,1),
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL,
+    Phone VARCHAR(15),
+    Email VARCHAR(100),
+    LoyaltyPoints INT DEFAULT 0
+);
+GO
+
+CREATE UNIQUE NONCLUSTERED INDEX UX_Customers_Phone ON Customers (Phone) WHERE Phone IS NOT NULL;
+GO
+
+CREATE UNIQUE NONCLUSTERED INDEX UX_Customers_Email ON Customers (Email) WHERE Email IS NOT NULL;
+GO

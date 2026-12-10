@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- The integration tests build a throwaway database from the SalesManager.DB project's own scripts. -->
+  <ItemGroup>
+    <Content Include="..\SalesManager.DB\Tables\*.sql" Link="DbScripts\Tables\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\SalesManager.DB\Types\*.sql" Link="DbScripts\Types\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\SalesManager.DB\StoredProcedures\*.sql" Link="DbScripts\StoredProcedures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The test host, not this assembly, is the entry point, so ConfigurationManager looks for testhost.dll.config. -->
+  <Target Name="CopyAppConfigForTestHost" AfterTargets="Build">
+    <Copy SourceFiles="App.config" DestinationFiles="$(OutDir)testhost.dll.config" />
+  </Target>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SalesManager.Controller\SalesManager.Controller.csproj" />
+    <ProjectReference Include="..\SalesManager.Util\SalesManager.Util.csproj" />
+  </ItemGroup>
+
+</Project>
