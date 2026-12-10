@@ -31,6 +31,7 @@ namespace SalesManager.UI
             dgvSales = new DataGridView();
             btnViewInvoice = new Button();
             btnReturn = new Button();
+            btnCrystalReport = new Button();
             ((System.ComponentModel.ISupportInitialize)dgvSales).BeginInit();
             SuspendLayout();
             // 
@@ -202,11 +203,27 @@ namespace SalesManager.UI
             btnReturn.UseVisualStyleBackColor = false;
             btnReturn.Click += btnReturn_Click;
             // 
+            // btnCrystalReport
+            // 
+            btnCrystalReport.BackColor = SystemColors.Highlight;
+            btnCrystalReport.FlatAppearance.BorderSize = 0;
+            btnCrystalReport.FlatStyle = FlatStyle.Flat;
+            btnCrystalReport.Font = new Font("Segoe UI Semibold", 14F, FontStyle.Bold);
+            btnCrystalReport.ForeColor = Color.White;
+            btnCrystalReport.Location = new Point(608, 714);
+            btnCrystalReport.Name = "btnCrystalReport";
+            btnCrystalReport.Size = new Size(260, 54);
+            btnCrystalReport.TabIndex = 14;
+            btnCrystalReport.Text = "Crystal Report";
+            btnCrystalReport.UseVisualStyleBackColor = false;
+            btnCrystalReport.Click += btnCrystalReport_Click;
+            // 
             // SalesHistoryControls
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;
+            Controls.Add(btnCrystalReport);
             Controls.Add(btnReturn);
             Controls.Add(btnViewInvoice);
             Controls.Add(dgvSales);
@@ -245,5 +262,6 @@ namespace SalesManager.UI
         private DataGridView dgvSales;
         private Button btnViewInvoice;
         private Button btnReturn;
+        private Button btnCrystalReport;
     }
 }
