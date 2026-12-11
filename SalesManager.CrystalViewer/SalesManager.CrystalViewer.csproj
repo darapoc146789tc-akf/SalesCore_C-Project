@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <AssemblyName>SalesManager.CrystalViewer</AssemblyName>
+    <RootNamespace>SalesManager.CrystalViewer</RootNamespace>
+    <LangVersion>7.3</LangVersion>
+  </PropertyGroup>
+
+  <!--
+    SAP Crystal Reports for Visual Studio only supports .NET Framework, while the
+    main SalesCore app targets .NET 8. This small viewer therefore runs as a
+    separate .NET Framework 4.8 sidecar that the main app launches on demand.
+    The matching build is the SP25 set (assembly version 13.0.3500.0); the target
+    machine needs the SAP Crystal Reports runtime engine for .NET Framework
+    (64-bit) installed. Plain build/run of the main app never needs this project.
+  -->
+  <ItemGroup>
+    <PackageReference Include="CrystalReports.Engine" Version="13.0.3500" />
+    <PackageReference Include="CrystalReports.Shared" Version="13.0.3500" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <!--
+      The ennerperez 13.0.3500 Windows.Forms package has a broken dependency
+      (CrystalReports.ReportSource depends on a non-existent
+      "CrystalReports.CrystalReports.Engine"), and the 13.0.3501 set does not
+      pair happily with the SP25 runtime. Reference the viewer assemblies
+      installed by the SAP runtime itself (GAC, 13.0.3500.0) instead; they are
+      copied next to the exe on build. Building this project therefore needs
+      the Crystal Reports runtime installed, which running it needs anyway.
+    -->
+    <Reference Include="CrystalDecisions.ReportSource">
+      <HintPath>C:\Windows\assembly\GAC_MSIL\CrystalDecisions.ReportSource\13.0.3500.0__692fbea5521e1304\CrystalDecisions.ReportSource.dll</HintPath>
+    </Reference>
+    <Reference Include="CrystalDecisions.Windows.Forms">
+      <HintPath>C:\Windows\assembly\GAC_MSIL\CrystalDecisions.Windows.Forms\13.0.3500.0__692fbea5521e1304\CrystalDecisions.Windows.Forms.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Reports\SalesCore_SalesReport.rpt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>
