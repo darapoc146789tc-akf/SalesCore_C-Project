@@ -26,6 +26,11 @@ namespace SalesManager.UI
             cmbCustomer.DisplayMember = nameof(CustomerModel.DisplayName);
             cmbCustomer.ValueMember = nameof(CustomerModel.CustomerID);
 
+            // Let the user type to filter the (long) product list instead of scrolling through it.
+            cmbProduct.DropDownStyle = ComboBoxStyle.DropDown;
+            cmbProduct.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+            cmbProduct.AutoCompleteSource = AutoCompleteSource.ListItems;
+
             txtNotes.MaxLength = 500;
         }
 

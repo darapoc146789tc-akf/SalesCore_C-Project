@@ -30,6 +30,8 @@ namespace SalesManager.UI
             dgvReturns = new DataGridView();
             btnViewDetails = new Button();
             btnViewSale = new Button();
+            labelMethodFilter = new Label();
+            cmbMethodFilter = new ComboBox();
             ((System.ComponentModel.ISupportInitialize)dgvReturns).BeginInit();
             SuspendLayout();
             // 
@@ -191,12 +193,36 @@ namespace SalesManager.UI
             btnViewSale.Text = "View Original Sale";
             btnViewSale.UseVisualStyleBackColor = false;
             btnViewSale.Click += btnViewSale_Click;
+            //
+            // labelMethodFilter
+            //
+            labelMethodFilter.AutoSize = true;
+            labelMethodFilter.Font = new Font("Segoe UI Semibold", 13F, FontStyle.Bold);
+            labelMethodFilter.Location = new Point(1045, 112);
+            labelMethodFilter.Name = "labelMethodFilter";
+            labelMethodFilter.Size = new Size(81, 30);
+            labelMethodFilter.TabIndex = 13;
+            labelMethodFilter.Text = "Method:";
+            //
+            // cmbMethodFilter
+            //
+            cmbMethodFilter.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbMethodFilter.Font = new Font("Segoe UI", 13F);
+            cmbMethodFilter.FormattingEnabled = true;
+            cmbMethodFilter.Items.AddRange(new object[] { "All Methods", "Cash", "Card", "GCash", "Bank Transfer" });
+            cmbMethodFilter.Location = new Point(1045, 148);
+            cmbMethodFilter.Name = "cmbMethodFilter";
+            cmbMethodFilter.Size = new Size(200, 38);
+            cmbMethodFilter.TabIndex = 14;
+            cmbMethodFilter.SelectedIndexChanged += cmbMethodFilter_SelectedIndexChanged;
             // 
             // SalesReturnsControls
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;
+            Controls.Add(cmbMethodFilter);
+            Controls.Add(labelMethodFilter);
             Controls.Add(btnViewSale);
             Controls.Add(btnViewDetails);
             Controls.Add(dgvReturns);
@@ -233,5 +259,7 @@ namespace SalesManager.UI
         private DataGridView dgvReturns;
         private Button btnViewDetails;
         private Button btnViewSale;
+        private Label labelMethodFilter;
+        private ComboBox cmbMethodFilter;
     }
 }

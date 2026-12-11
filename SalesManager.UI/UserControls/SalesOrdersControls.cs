@@ -100,6 +100,11 @@ namespace SalesManager.UI
             lblPending.Text = $"{_orders.Count(o => o.IsPending)} pending";
         }
 
+        private void cmbStatus_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            ApplyFilter();
+        }
+
         private async void btnSearch_Click(object sender, EventArgs e)
         {
             try

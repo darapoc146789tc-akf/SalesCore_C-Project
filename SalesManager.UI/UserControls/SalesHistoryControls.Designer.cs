@@ -32,6 +32,8 @@ namespace SalesManager.UI
             btnViewInvoice = new Button();
             btnReturn = new Button();
             btnCrystalReport = new Button();
+            labelStatusFilter = new Label();
+            cmbStatusFilter = new ComboBox();
             ((System.ComponentModel.ISupportInitialize)dgvSales).BeginInit();
             SuspendLayout();
             // 
@@ -137,7 +139,7 @@ namespace SalesManager.UI
             // 
             lblStatus.AutoSize = true;
             lblStatus.Font = new Font("Segoe UI", 13F);
-            lblStatus.Location = new Point(1045, 152);
+            lblStatus.Location = new Point(1275, 152);
             lblStatus.Name = "lblStatus";
             lblStatus.Size = new Size(79, 30);
             lblStatus.TabIndex = 9;
@@ -217,12 +219,36 @@ namespace SalesManager.UI
             btnCrystalReport.Text = "Crystal Report";
             btnCrystalReport.UseVisualStyleBackColor = false;
             btnCrystalReport.Click += btnCrystalReport_Click;
+            //
+            // labelStatusFilter
+            //
+            labelStatusFilter.AutoSize = true;
+            labelStatusFilter.Font = new Font("Segoe UI Semibold", 13F, FontStyle.Bold);
+            labelStatusFilter.Location = new Point(1045, 112);
+            labelStatusFilter.Name = "labelStatusFilter";
+            labelStatusFilter.Size = new Size(77, 30);
+            labelStatusFilter.TabIndex = 15;
+            labelStatusFilter.Text = "Status:";
+            //
+            // cmbStatusFilter
+            //
+            cmbStatusFilter.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbStatusFilter.Font = new Font("Segoe UI", 13F);
+            cmbStatusFilter.FormattingEnabled = true;
+            cmbStatusFilter.Items.AddRange(new object[] { "All Statuses", "Completed", "Partially Refunded", "Refunded" });
+            cmbStatusFilter.Location = new Point(1045, 148);
+            cmbStatusFilter.Name = "cmbStatusFilter";
+            cmbStatusFilter.Size = new Size(215, 38);
+            cmbStatusFilter.TabIndex = 16;
+            cmbStatusFilter.SelectedIndexChanged += cmbStatusFilter_SelectedIndexChanged;
             // 
             // SalesHistoryControls
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.White;
+            Controls.Add(cmbStatusFilter);
+            Controls.Add(labelStatusFilter);
             Controls.Add(btnCrystalReport);
             Controls.Add(btnReturn);
             Controls.Add(btnViewInvoice);
@@ -263,5 +289,7 @@ namespace SalesManager.UI
         private Button btnViewInvoice;
         private Button btnReturn;
         private Button btnCrystalReport;
+        private Label labelStatusFilter;
+        private ComboBox cmbStatusFilter;
     }
 }

@@ -26,7 +26,7 @@ Demo accounts: `admin/admin123` (Admin) · `dongie/cashier123`, `rhenamae/cashie
 - [x] **CRUD Customers** — `CustomerManagementControls`, `CustomerDetailForm`; Walk-In customer protected from edit/delete
 - [x] **CRUD Categories/Suppliers** — managed inside product forms (`CategoryController`, `SupplierController`)
 - [x] **Data validation (3 layers)** — UI TryParse/MessageBox; controller rules (required fields, qty > 0, discount >= 0, stock caps, duplicates); DB CHECKs + proc RAISERROR
-- [x] **Search & filtering** — POS search (Name/Category), History date range + invoice/customer search, product/inventory/customer/order searches (button-applied, not per-keystroke)
+- [x] **Search & filtering** — POS search (Name/Category), History date range + invoice/customer search, product/inventory/customer/order searches; instant dropdown filters on History (Status), Returns (Method), Orders (Status); text search applies on Search-button click
 - [x] **Navigation** — shell form + sidebar `LoadScreen()` panel switching (old control disposed); modal dialogs for create/edit/payment/return. Not classic MDI — say so
 - [x] **Atomic transactions** — `sp_ProcessSaleTransaction`, `sp_CompleteSalesOrder`, `sp_ProcessSaleReturn`: BEGIN TRAN + TRY/CATCH ROLLBACK, atomic stock UPDATE...OUTPUT, header+lines+Inventory ledger in one commit
 - [x] **Error handling** — try/catch in handlers, friendly MessageBoxes, `LoggerUtil` file log (`SalesManager-Debug.logs`)
@@ -62,7 +62,7 @@ Demo accounts: `admin/admin123` (Admin) · `dongie/cashier123`, `rhenamae/cashie
 - [ ] Dashboard: KPIs/grids, no charts
 - [ ] Users: seeded only, no management screen
 - [ ] Crystal: in main build via .NET Framework sidecar; needs SP25 runtime + viewer files beside the exe (missing = friendly warning only, app unaffected)
-- [ ] Search: filter-on-Search-button, not per-keystroke real-time
+- [ ] Search: text search still applies on Search-button click, not per-keystroke (dropdown filters are instant)
 - [ ] Loyalty points: field + validation exist, accrual per sale not implemented
 - [ ] Navigation: panel switching + modals, not MDI
 

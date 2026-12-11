@@ -163,7 +163,7 @@
             cmbFilter.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbFilter.Font = new Font("Segoe UI", 18.2F);
             cmbFilter.FormattingEnabled = true;
-            cmbFilter.Items.AddRange(new object[] { "Name", "SKU" });
+            cmbFilter.Items.AddRange(new object[] { "Name", "SKU", "Category", "Supplier" });
             cmbFilter.Location = new Point(779, 84);
             cmbFilter.Name = "cmbFilter";
             cmbFilter.Size = new Size(344, 49);

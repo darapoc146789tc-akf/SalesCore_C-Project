@@ -9,6 +9,8 @@ namespace SalesManager.UI
     {
         private readonly SalesHistoryController _salesHistoryController;
 
+        private List<SalesHistoryItemModel> _history = new List<SalesHistoryItemModel>();
+
         public SalesHistoryControls()
         {
             InitializeComponent();
@@ -16,6 +18,7 @@ namespace SalesManager.UI
 
             dtpFromDate.Value = DateTime.Today.AddDays(-30);
             dtpToDate.Value = DateTime.Today;
+            cmbStatusFilter.SelectedIndex = 0;
         }
 
         private async void SalesHistoryControls_Load(object sender, EventArgs e)
@@ -30,63 +33,8 @@ namespace SalesManager.UI
                 List<SalesHistoryItemModel> history = await _salesHistoryController.GetHistoryAsync(
                     dtpFromDate.Value.Date, dtpToDate.Value.Date, txtSearch.Text);
 
-                dgvSales.DataSource = history;
-
-                if (dgvSales.Columns["SaleID"] != null) dgvSales.Columns["SaleID"].Visible = false;
-                if (dgvSales.Columns["TaxRate"] != null) dgvSales.Columns["TaxRate"].Visible = false;
-                if (dgvSales.Columns["TaxAmount"] != null) dgvSales.Columns["TaxAmount"].Visible = false;
-                if (dgvSales.Columns["PaymentAmount"] != null) dgvSales.Columns["PaymentAmount"].Visible = false;
-                if (dgvSales.Columns["ChangeDue"] != null) dgvSales.Columns["ChangeDue"].Visible = false;
-
-                if (dgvSales.Columns["InvoiceNumber"] != null)
-                {
-                    dgvSales.Columns["InvoiceNumber"].HeaderText = "Invoice No.";
-                    dgvSales.Columns["InvoiceNumber"].FillWeight = 100;
-                }
-                if (dgvSales.Columns["SaleDate"] != null)
-                {
-                    dgvSales.Columns["SaleDate"].HeaderText = "Date";
-                    dgvSales.Columns["SaleDate"].DefaultCellStyle.Format = "MMM d, yyyy";
-                    dgvSales.Columns["SaleDate"].FillWeight = 110;
-                }
-                if (dgvSales.Columns["CustomerName"] != null)
-                {
-                    dgvSales.Columns["CustomerName"].HeaderText = "Customer";
-                    dgvSales.Columns["CustomerName"].FillWeight = 120;
-                }
-                if (dgvSales.Columns["Cashier"] != null) dgvSales.Columns["Cashier"].FillWeight = 105;
-                if (dgvSales.Columns["PaymentMethod"] != null)
-                {
-                    dgvSales.Columns["PaymentMethod"].HeaderText = "Payment";
-                    dgvSales.Columns["PaymentMethod"].FillWeight = 75;
-                }
-                if (dgvSales.Columns["ItemCount"] != null)
-                {
-                    dgvSales.Columns["ItemCount"].HeaderText = "Items";
-                    dgvSales.Columns["ItemCount"].FillWeight = 45;
-                }
-                if (dgvSales.Columns["TotalAmount"] != null)
-                {
-                    dgvSales.Columns["TotalAmount"].HeaderText = "Total";
-                    dgvSales.Columns["TotalAmount"].DefaultCellStyle.Format = "C2";
-                    dgvSales.Columns["TotalAmount"].FillWeight = 70;
-                }
-                if (dgvSales.Columns["RefundedAmount"] != null)
-                {
-                    dgvSales.Columns["RefundedAmount"].HeaderText = "Refunded";
-                    dgvSales.Columns["RefundedAmount"].DefaultCellStyle.Format = "C2";
-                    dgvSales.Columns["RefundedAmount"].FillWeight = 70;
-                }
-                if (dgvSales.Columns["NetAmount"] != null)
-                {
-                    dgvSales.Columns["NetAmount"].HeaderText = "Net";
-                    dgvSales.Columns["NetAmount"].DefaultCellStyle.Format = "C2";
-                    dgvSales.Columns["NetAmount"].FillWeight = 70;
-                }
-                if (dgvSales.Columns["Status"] != null) dgvSales.Columns["Status"].FillWeight = 130;
-
-                lblStatus.Text = $"{history.Count} sale{(history.Count == 1 ? string.Empty : "s")}";
-                lblRefunds.Text = $"{history.Sum(h => h.RefundedAmount):C2} refunded";
+                _history = history;
+                ApplyFilter();
             }
             catch (InvalidOperationException ioex)
             {
@@ -100,6 +48,80 @@ namespace SalesManager.UI
             }
         }
 
+        private void ApplyFilter()
+        {
+            IEnumerable<SalesHistoryItemModel> filtered = _history;
+
+            if (cmbStatusFilter.SelectedIndex > 0)
+            {
+                filtered = filtered.Where(h => h.Status.Equals(cmbStatusFilter.Text, StringComparison.OrdinalIgnoreCase));
+            }
+
+            List<SalesHistoryItemModel> rows = filtered.ToList();
+            dgvSales.DataSource = rows;
+
+            if (dgvSales.Columns["SaleID"] != null) dgvSales.Columns["SaleID"].Visible = false;
+            if (dgvSales.Columns["TaxRate"] != null) dgvSales.Columns["TaxRate"].Visible = false;
+            if (dgvSales.Columns["TaxAmount"] != null) dgvSales.Columns["TaxAmount"].Visible = false;
+            if (dgvSales.Columns["PaymentAmount"] != null) dgvSales.Columns["PaymentAmount"].Visible = false;
+            if (dgvSales.Columns["ChangeDue"] != null) dgvSales.Columns["ChangeDue"].Visible = false;
+
+            if (dgvSales.Columns["InvoiceNumber"] != null)
+            {
+                dgvSales.Columns["InvoiceNumber"].HeaderText = "Invoice No.";
+                dgvSales.Columns["InvoiceNumber"].FillWeight = 100;
+            }
+            if (dgvSales.Columns["SaleDate"] != null)
+            {
+                dgvSales.Columns["SaleDate"].HeaderText = "Date";
+                dgvSales.Columns["SaleDate"].DefaultCellStyle.Format = "MMM d, yyyy";
+                dgvSales.Columns["SaleDate"].FillWeight = 110;
+            }
+            if (dgvSales.Columns["CustomerName"] != null)
+            {
+                dgvSales.Columns["CustomerName"].HeaderText = "Customer";
+                dgvSales.Columns["CustomerName"].FillWeight = 120;
+            }
+            if (dgvSales.Columns["Cashier"] != null) dgvSales.Columns["Cashier"].FillWeight = 105;
+            if (dgvSales.Columns["PaymentMethod"] != null)
+            {
+                dgvSales.Columns["PaymentMethod"].HeaderText = "Payment";
+                dgvSales.Columns["PaymentMethod"].FillWeight = 75;
+            }
+            if (dgvSales.Columns["ItemCount"] != null)
+            {
+                dgvSales.Columns["ItemCount"].HeaderText = "Items";
+                dgvSales.Columns["ItemCount"].FillWeight = 45;
+            }
+            if (dgvSales.Columns["TotalAmount"] != null)
+            {
+                dgvSales.Columns["TotalAmount"].HeaderText = "Total";
+                dgvSales.Columns["TotalAmount"].DefaultCellStyle.Format = "C2";
+                dgvSales.Columns["TotalAmount"].FillWeight = 70;
+            }
+            if (dgvSales.Columns["RefundedAmount"] != null)
+            {
+                dgvSales.Columns["RefundedAmount"].HeaderText = "Refunded";
+                dgvSales.Columns["RefundedAmount"].DefaultCellStyle.Format = "C2";
+                dgvSales.Columns["RefundedAmount"].FillWeight = 70;
+            }
+            if (dgvSales.Columns["NetAmount"] != null)
+            {
+                dgvSales.Columns["NetAmount"].HeaderText = "Net";
+                dgvSales.Columns["NetAmount"].DefaultCellStyle.Format = "C2";
+                dgvSales.Columns["NetAmount"].FillWeight = 70;
+            }
+            if (dgvSales.Columns["Status"] != null) dgvSales.Columns["Status"].FillWeight = 130;
+
+            lblStatus.Text = $"{rows.Count} sale{(rows.Count == 1 ? string.Empty : "s")}";
+            lblRefunds.Text = $"{rows.Sum(h => h.RefundedAmount):C2} refunded";
+        }
+
+        private void cmbStatusFilter_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            ApplyFilter();
+        }
+
         private async void btnSearch_Click(object sender, EventArgs e)
         {
             await LoadHistory();
@@ -110,6 +132,7 @@ namespace SalesManager.UI
             txtSearch.Clear();
             dtpFromDate.Value = DateTime.Today.AddDays(-30);
             dtpToDate.Value = DateTime.Today;
+            cmbStatusFilter.SelectedIndex = 0;
             await LoadHistory();
         }
 

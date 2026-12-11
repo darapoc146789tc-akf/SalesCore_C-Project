@@ -86,6 +86,7 @@ namespace SalesManager.UI
             cmbStatus.Name = "cmbStatus";
             cmbStatus.Size = new Size(200, 43);
             cmbStatus.TabIndex = 4;
+            cmbStatus.SelectedIndexChanged += cmbStatus_SelectedIndexChanged;
             // 
             // btnSearch
             // 
