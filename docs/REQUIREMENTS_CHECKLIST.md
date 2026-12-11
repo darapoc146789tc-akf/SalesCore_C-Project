@@ -35,7 +35,7 @@ Demo accounts: `admin/admin123` (Admin) · `dongie/cashier123`, `rhenamae/cashie
 ### Reports
 - [x] **Reports/summaries** — `ReportsManagementControls`: Sales Summary / Inventory Stock / Inventory Movement; Generate, Print Preview, Export Spreadsheet (CSV)
 - [x] **Receipts/invoice printing** — POS thermal receipt (dynamic height); `SalesInvoiceForm` multi-page print
-- [~] **SAP Crystal Report** — implemented + verified on `crystal-spike` branch (`SalesManager.CrystalViewer` net48 sidecar + `SalesCore_SalesReport.rpt`), NOT in presenting `master` build; needs SAP SP25 x64 runtime if merged/demoed
+- [x] **SAP Crystal Report** — merged into `master` and verified live from the presenting build (`SalesManager.CrystalViewer` net48 sidecar + `SalesCore_SalesReport.rpt`; Sales History → Crystal Report). Caveat: the demo PC needs the SAP SP25 x64 runtime installed and the viewer files beside the exe; without them the button shows a friendly warning and the app is unaffected
 
 ## B. Sales Management Scope
 
@@ -50,18 +50,18 @@ Demo accounts: `admin/admin123` (Admin) · `dongie/cashier123`, `rhenamae/cashie
 
 ## C. Before the Progress Report (remaining to-dos)
 
-- [ ] Commit + push `docs/DEFENSE_ROADMAP.md` and this checklist (currently local/untracked)
+- [x] Commit + push `docs/DEFENSE_ROADMAP.md` and this checklist (done — on GitHub `master`)
 - [ ] Rehearse the full 10-12 min demo once on the presentation machine (script in DEFENSE_ROADMAP.md section 2)
 - [ ] Confirm demo PC: LocalDB running, `SalesManager.DB` seeded, VS Release build works
 - [ ] Log in promptly on stage (5-min login inactivity timer)
 - [ ] Assign who presents each module + who answers each Q&A (section 4 of roadmap)
-- [ ] Decide Crystal framing: present as spike-branch proof for progress report; merge decision + SP25 runtime install before final defense if panel expects it in main build
+- [x] Decide Crystal framing — **merged into `master`**; present it live (Sales History → Crystal Report). Demo PC needs the SAP SP25 x64 runtime installed + viewer files beside the exe
 
 ## D. Honest Talking Points (partials to admit first)
 
 - [ ] Dashboard: KPIs/grids, no charts
 - [ ] Users: seeded only, no management screen
-- [ ] Crystal: spike branch sidecar; presenting build uses PrintDocument + CSV
+- [ ] Crystal: in main build via .NET Framework sidecar; needs SP25 runtime + viewer files beside the exe (missing = friendly warning only, app unaffected)
 - [ ] Search: filter-on-Search-button, not per-keystroke real-time
 - [ ] Loyalty points: field + validation exist, accrual per sale not implemented
 - [ ] Navigation: panel switching + modals, not MDI
@@ -71,4 +71,4 @@ Demo accounts: `admin/admin123` (Admin) · `dongie/cashier123`, `rhenamae/cashie
 - [ ] Presenter A rehearsed: login/POS/receipt
 - [ ] Presenter B rehearsed: orders/history/return
 - [ ] Presenter C rehearsed: dashboard/reports/admin + Q&A
-- [ ] Backup: screenshots in README (`docs/screenshots/`, 15) + GitHub repo link ready if live demo fails
+- [ ] Backup: screenshots in README (`docs/screenshots/`, 19) + GitHub repo link ready if live demo fails

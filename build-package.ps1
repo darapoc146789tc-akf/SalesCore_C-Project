@@ -4,6 +4,7 @@
 #
 # The version is read from <Version> in SalesManager.UI\SalesManager.UI.csproj.
 # Needs the .NET 8 SDK and Visual Studio (with the Data storage and processing workload) to build the database.
+# Also needs the SAP Crystal Reports runtime (64-bit) installed to build the Crystal viewer companion.
 
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
@@ -42,9 +43,22 @@ Invoke-Step 'Build the database package (.dacpac)' {
     & $msbuild SalesManager.DB\SalesManager.DB.sqlproj /p:Configuration=Release /v:minimal /nologo
 }
 
+Invoke-Step 'Build the Crystal Reports companion viewer' {
+    dotnet build SalesManager.CrystalViewer\SalesManager.CrystalViewer.csproj -c Release --verbosity minimal
+}
+
 Copy-Item publish\_build\SalesManager.UI.exe, publish\_build\SalesManager.UI.dll.config $folder
 Copy-Item SalesManager.DB\bin\Release\SalesManager.DB.dacpac "$folder\Database"
 Copy-Item packaging\SETUP.txt $folder
+
+# Crystal Reports companion viewer. It needs the SAP Crystal Reports runtime
+# (64-bit, SP25) installed on the target PC - see SETUP.txt. Without it the
+# Crystal Report button in SalesCore just shows a warning.
+$crystalOut = 'SalesManager.CrystalViewer\bin\Release\net48'
+Copy-Item "$crystalOut\SalesManager.CrystalViewer.exe" $folder
+if (Test-Path "$crystalOut\SalesManager.CrystalViewer.exe.config") { Copy-Item "$crystalOut\SalesManager.CrystalViewer.exe.config" $folder }
+Copy-Item "$crystalOut\CrystalDecisions*.dll", "$crystalOut\log4net.dll" $folder
+Copy-Item "$crystalOut\Reports" "$folder\Reports" -Recurse
 Remove-Item publish\_build -Recurse -Force
 
 Compress-Archive -Path "$folder\*" -DestinationPath $zip -Force

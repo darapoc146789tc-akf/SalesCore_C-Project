@@ -4,7 +4,9 @@ SALESCORE - SETUP
 You need
   * Windows 10 or 11 (64-bit)
   * Microsoft SQL Server (Express is fine) and SQL Server Management Studio (SSMS)
-  * Nothing else. .NET is already included in SalesManager.UI.exe.
+  * Nothing else for the main app. .NET is already included in SalesManager.UI.exe.
+  * Only for the optional Crystal Reports viewer: the SAP Crystal Reports
+    runtime for .NET Framework (64-bit, SP25 or a compatible build).
 
 1. Create the database
   a. Open SSMS and connect to your SQL Server (for example .\SQLEXPRESS).
@@ -22,6 +24,14 @@ You need
 
 3. Run SalesManager.UI.exe
 
+Optional: Crystal Reports viewer
+  SalesManager.CrystalViewer.exe (with its DLLs and the Reports folder) is
+  included for the SAP Crystal Report feature (Sales History -> Crystal
+  Report). Keep those files next to SalesManager.UI.exe. The viewer needs the
+  SAP Crystal Reports runtime for .NET Framework (64-bit) installed on this
+  PC - download it from SAP's Crystal Reports page. Without the runtime, the
+  Crystal Report button shows a warning; the rest of the app works normally.
+
 Demo logins (change or delete these before real use)
   Admin    admin      admin123
   Cashier  dongie     cashier123
@@ -31,3 +41,6 @@ Troubleshooting
   * "Cannot open database" or login errors: check the server name in the config and
     that the SQL Server service is running.
   * Certificate error: keep TrustServerCertificate=True in the connection string.
+  * Crystal Report button warns about a missing viewer: copy
+    SalesManager.CrystalViewer.exe, its DLLs and the Reports folder next to
+    SalesManager.UI.exe, and install the SAP Crystal Reports runtime (64-bit).
