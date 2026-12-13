@@ -30,7 +30,7 @@ Every step says **CLICK** (what to press) and **SAY** (what to tell the panel).
 ## Part 2 — Dashboard (30 seconds)
 
 - **CLICK:** Click **Dashboard** in the left sidebar.
-- **SAY:** "The dashboard shows a quick summary: today's sales, total sales, items sold, and refunded amount. This is the first screen after login."
+- **SAY:** "The dashboard shows my sales today, items sold, stock alerts, and my recent transactions. Each user only sees their own numbers. This is the first screen after login."
 
 ## Part 3 — Making a sale at the POS (3 minutes, the main demo)
 
@@ -38,13 +38,13 @@ Every step says **CLICK** (what to press) and **SAY** (what to tell the panel).
 - **CLICK:** Customer dropdown → choose **Jose Rizal**.
 - **CLICK:** In the search box type `All-Weather Parka`, filter = **Name**, click **Search**.
 - **SAY:** "We search products by name or category. The search runs in the database, so even with 500 product variants it is fast."
-- **CLICK:** Click the **XS / Purple ₱25.39** row → click **Add Item** → quantity **2** → Save.
+- **CLICK:** Click the **XS / Purple ₱25.39** row → click **Add Item** twice (the cart shows qty 2).
 - **SAY:** "Two items: 2 × ₱25.39 = ₱50.78."
 - **CLICK:** Select the cart row → **Apply Discount** → enter `5.00` → Save.
 - **SAY:** "After a ₱5.00 discount the subtotal is ₱45.78. The system adds 12% VAT (₱5.49), so the total is **₱51.27**."
 - **CLICK:** Payment method = **Cash** → **Apply Payment** → enter `100.00` → Save. (Change should show ₱48.73.)
-- **CLICK:** **Finalize Sale** → click **Yes**.
-- **CLICK:** If asked "print a receipt?" → **Yes** → Print Preview shows the SalesCore receipt → **Close**.
+- **CLICK:** **Process Sale** → click **Yes** on the confirm dialog.
+- **CLICK:** If asked "print a receipt?" → **Yes** → the receipt preview shows the SalesCore receipt → **Close**.
 - **SAY:** "The discount, tax, and stock deduction are computed inside the database in one safe step. The screen only displays the result, so the math cannot be tampered with."
 
 ## Part 4 — Sales History, Invoice, and Crystal Report (2 minutes)
@@ -79,7 +79,7 @@ Every step says **CLICK** (what to press) and **SAY** (what to tell the panel).
 
 - **CLICK:** **Logout** (click Yes if it asks to confirm).
 - **CLICK:** Log in as `admin` / `admin123`.
-- **SAY:** "Now as Admin we see extra menus: Products, Inventory, Customers, and Reports."
+- **SAY:** "As Admin we get two extra menus — Inventory and Customers — and Products becomes full management with add, edit, and delete. Reports also unlocks every report type and the cashier filter."
 
 ## Part 8 — Admin screens (2 minutes, move fast)
 
@@ -87,8 +87,8 @@ Every step says **CLICK** (what to press) and **SAY** (what to tell the panel).
   - **SAY:** "Stock reflects the sale and return: we sold 2 and returned 1."
 - **CLICK:** **Inventory** → try the filter dropdown (Name/SKU/Category/Supplier) and Search once.
 - **CLICK:** **Customers** → search `Ana`. (The Walk-In customer is protected — it cannot be edited or deleted.)
-- **CLICK:** **Reports** → Report Type = **Sales Summary**, Period = **Daily** → **Generate Report**.
-  - **CLICK:** **Print Preview** to show the printable report.
+- **CLICK:** **Reports** → Report Type = **Sales Summary**, Period = **Daily** → **Generate**.
+  - **CLICK:** **Print Report** to show the printable report.
   - **CLICK:** **Export Spreadsheet** to save a CSV (Excel) file.
   - **SAY:** "Reports can be printed or exported to Excel. The Crystal Report we showed earlier is the official per-invoice report."
 
