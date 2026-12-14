@@ -2,6 +2,8 @@
 
 **SalesCore** is a point-of-sale and inventory system for a clothing store. It is a Windows Forms desktop app built with C# and .NET 8, and it keeps its data in Microsoft SQL Server.
 
+**Development team (IT13 final project):** Arapoc, Dongie Ana Marie · Coronia, Ian Miguel · Nalzaro, Rhena Mae · Tuyac, Sophia Khym
+
 ---
 
 ## Features
@@ -94,12 +96,14 @@ A few things worth knowing:
 
 ## Team
 
+This project was designed and built from scratch by the four members below. No other people contributed code or design.
+
 | Name |
 | :--- |
 | Arapoc, Dongie Ana Marie |
-| Tuyac, Sophia Khym |
-| Nalzaro, Rhena Mae |
 | Coronia, Ian Miguel |
+| Nalzaro, Rhena Mae |
+| Tuyac, Sophia Khym |
 
 ---
 
@@ -129,7 +133,7 @@ A few things worth knowing:
 
 1.  **Download the project:**
     ```bash
-    git clone https://github.com/mianframe/SalesCore_C-Project.git
+    git clone https://github.com/darapoc146789tc-akf/SalesCore_C-Project.git
     ```
 2.  **Open the solution:** Open `SalesManager.sln` in Visual Studio.
 3.  **Create the database:**
