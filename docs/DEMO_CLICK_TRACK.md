@@ -48,6 +48,9 @@ If using Visual Studio, press **F5** instead of step 1.
 | 22 | Click **OK** | "Would you like to print a sale receipt?" |
 | 23 | Click **Yes** | receipt preview window opens |
 | 24 | Click **Close** (or the red **X**) on the preview | back to POS, cart is empty |
+| 24a | *(Optional)* Click **Crystal Report** — the button under **SALE SUMMARY** | "SalesCore Sales Report (INV-…)" window with the full report for the sale you just made |
+
+> The **Crystal Report** button under SALE SUMMARY always opens the last sale you processed in this run. For older sales, use Sales History (Part E).
 
 > 🛟 If the total will not match: do step 12 **once** instead of twice, skip the discount (step 14–16), and pay `100`.
 > Say the same thing: "tax and stock are computed in the database."
@@ -69,7 +72,7 @@ If using Visual Studio, press **F5** instead of step 1.
 | # | Click | You should see |
 |---|---|---|
 | 32 | Click the same sale row | row highlighted |
-| 33 | Click **Crystal Report** | "SalesCore Sales Report (INV-…)" window with the branded report |
+| 33 | Click **Crystal Report** | "SalesCore Sales Report (INV-…)" window: cashier, customer, items, unit price/discount, subtotal, VAT, total, payment and change |
 | 34 | Close that window | back to Sales History |
 
 > 🛟 If a warning says the viewer is missing: click **OK** and show `docs/screenshots/crystal-sale-report.png`.
@@ -168,6 +171,7 @@ If using Visual Studio, press **F5** instead of step 1.
 | Wrong quantity in the cart | Select cart row → **Update Quantity** → type the number → **Save** |
 | Wrong item in the cart | Select cart row → **Void Item** → **Yes** |
 | Payment too low at Process Sale | **Apply Payment** again with a bigger amount |
+| Crystal Report says "No sale has been processed" | Process a sale first, or open any sale from **Sales History** and click **Crystal Report** |
 
 ## Cheat numbers (so you do not freeze)
 

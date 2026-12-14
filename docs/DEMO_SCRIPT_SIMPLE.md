@@ -55,8 +55,9 @@ Every step says **CLICK** (what to press) and **SAY** (what to tell the panel).
 - **SAY:** "Sales History is searchable by invoice number, customer, or cashier, and filterable by date range and status."
 - **CLICK:** Select your sale → **View Invoice**. Show the invoice → Close.
 - **CLICK:** Select the sale again → click **Crystal Report**.
-- **SAY:** "This opens our SAP Crystal Reports viewer — the official printed sales report with the SalesCore header, the customer, items, and totals. Crystal Reports is the reporting tool required by our subject."
+- **SAY:** "This opens our SAP Crystal Reports viewer — the official printed sales report with the SalesCore header, cashier, customer, every item with its unit price and discount, subtotal, VAT, total, payment method, amount paid and change. Crystal Reports is the reporting tool required by our subject."
   (If the demo PC has no Crystal runtime, a friendly message appears and the app keeps working — just continue.)
+- **SHORTCUT:** The same report is one click away on the POS screen: after **Process Sale**, click the **Crystal Report** button under SALE SUMMARY. It opens the sale you just made.
 
 ## Part 5 — Return and refund (1.5 minutes)
 

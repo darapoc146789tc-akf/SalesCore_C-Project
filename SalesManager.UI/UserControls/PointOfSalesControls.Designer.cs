@@ -76,6 +76,7 @@ namespace SalesManager.UI
             label1 = new Label();
             btnApplyDiscount = new Button();
             btnUpdateQuantity = new Button();
+            btnCrystalReport = new Button();
             saleReceiptDocument = new System.Drawing.Printing.PrintDocument();
             saleReceiptPreview = new PrintPreviewDialog();
             timeTrackerTimer = new System.Windows.Forms.Timer(components);
@@ -634,6 +635,21 @@ namespace SalesManager.UI
             btnUpdateQuantity.UseVisualStyleBackColor = false;
             btnUpdateQuantity.Click += btnUpdateQuantity_Click;
             // 
+            // btnCrystalReport
+            // 
+            btnCrystalReport.BackColor = SystemColors.Highlight;
+            btnCrystalReport.FlatAppearance.BorderSize = 0;
+            btnCrystalReport.FlatStyle = FlatStyle.Flat;
+            btnCrystalReport.Font = new Font("Segoe UI Semibold", 14F, FontStyle.Bold);
+            btnCrystalReport.ForeColor = Color.White;
+            btnCrystalReport.Location = new Point(820, 828);
+            btnCrystalReport.Name = "btnCrystalReport";
+            btnCrystalReport.Size = new Size(360, 44);
+            btnCrystalReport.TabIndex = 87;
+            btnCrystalReport.Text = "Crystal Report";
+            btnCrystalReport.UseVisualStyleBackColor = false;
+            btnCrystalReport.Click += btnCrystalReport_Click;
+            // 
             // saleReceiptDocument
             // 
             saleReceiptDocument.PrintPage += saleReceiptDocument_PrintPage;
@@ -661,6 +677,7 @@ namespace SalesManager.UI
             Controls.Add(btnApplyDiscount);
             Controls.Add(btnRemoveItem);
             Controls.Add(btnUpdateQuantity);
+            Controls.Add(btnCrystalReport);
             Controls.Add(panel1);
             Controls.Add(btnRefresh);
             Controls.Add(btnAddItem);
@@ -725,6 +742,7 @@ namespace SalesManager.UI
         private Label label15;
         private Button btnApplyDiscount;
         private Button btnUpdateQuantity;
+        private Button btnCrystalReport;
         private Button btnApplyPayment;
         private Label label14;
         private Label lblCurrentCashierName;

@@ -35,7 +35,7 @@ Demo accounts: `admin/admin123` (Admin) · `dongie/cashier123`, `rhenamae/cashie
 ### Reports
 - [x] **Reports/summaries** — `ReportsManagementControls`: Sales Summary / Inventory Stock / Inventory Movement; Generate, Print Report, Export Spreadsheet (CSV)
 - [x] **Receipts/invoice printing** — POS thermal receipt (dynamic height); `SalesInvoiceForm` multi-page print
-- [x] **SAP Crystal Report** — merged into `master` and verified live from the presenting build (`SalesManager.CrystalViewer` net48 sidecar + `SalesCore_SalesReport.rpt`; Sales History → Crystal Report). Caveat: the demo PC needs the SAP SP25 x64 runtime installed and the viewer files beside the exe; without them the button shows a friendly warning and the app is unaffected
+- [x] **SAP Crystal Report** — merged into `master` and verified live from the presenting build (`SalesManager.CrystalViewer` net48 sidecar + `SalesCore_SalesReport.rpt`; **Crystal Report** buttons on POS and Sales History). The report shows cashier, customer, items with unit price/discount, subtotal, VAT, total, payment method, amount paid, change and any refund. Caveat: the demo PC needs the SAP SP25 x64 runtime installed and the viewer files beside the exe; without them the button shows a friendly warning and the app is unaffected
 
 ## B. Sales Management Scope
 

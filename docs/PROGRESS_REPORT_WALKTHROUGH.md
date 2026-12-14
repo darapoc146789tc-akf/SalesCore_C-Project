@@ -76,8 +76,8 @@ The tax and stock are computed inside the database, not on this screen, so they 
 
 ### 4:30 — Crystal Report (30 sec, optional)
 
-- **CLICK:** select the sale → **Crystal Report**
-- **SAY:** "This is the SAP Crystal Reports version of the sales report — the official report required by our subject.
+- **CLICK:** select the sale → **Crystal Report** (or use the **Crystal Report** button on the POS screen right after the sale)
+- **SAY:** "This is the SAP Crystal Reports version of the sales report — the official report required by our subject. It has the cashier, customer, every item with its unit price and discount, subtotal, VAT, total, payment method, amount paid and change.
 Crystal only runs on classic .NET Framework, so we made it a small separate viewer that our app launches with the sale number."
 - **CLICK:** close the Crystal window
 - 🛟 **If a warning appears:** "This PC needs the SAP Crystal runtime" → skip it and show `docs/screenshots/crystal-sale-report.png`.

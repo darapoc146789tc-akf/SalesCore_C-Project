@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Windows.Forms;
@@ -21,7 +22,10 @@ namespace SalesManager.CrystalViewer
     {
         // Height of one 10pt Arial line inside the detail objects, in twips.
         private const int LineHeightTwips = 221;
-        private const int MaxProductNameLength = 38;
+        // Width of the Product column in the .rpt (3350 twips = 223 px at 96 DPI).
+        private const float ProductNameMaxWidthPx = 222f;
+        private static readonly Font ProductNameFont = new Font("Arial", 10f, FontStyle.Regular, GraphicsUnit.Point);
+        private static readonly StringFormat ProductNameFormat = StringFormat.GenericTypographic;
 
         private readonly int _saleId;
         private readonly int _userId;
@@ -131,18 +135,71 @@ namespace SalesManager.CrystalViewer
                 quantityLines.Add(item.Quantity.ToString(CultureInfo.InvariantCulture));
                 priceLines.Add(item.SubTotal.ToString("N2", CultureInfo.InvariantCulture));
                 totalQuantity += item.Quantity;
+
+                // Show how the line total was reached when it is not simply
+                // quantity x price (unit prices and per-line discounts).
+                if (item.Quantity > 1 || item.Discount > 0)
+                {
+                    productLines.Add("   @ unit price");
+                    quantityLines.Add(string.Empty);
+                    priceLines.Add(item.UnitPrice.ToString("N2", CultureInfo.InvariantCulture));
+                }
+
+                if (item.Discount > 0)
+                {
+                    productLines.Add("   item discount");
+                    quantityLines.Add(string.Empty);
+                    priceLines.Add("-" + item.Discount.ToString("N2", CultureInfo.InvariantCulture));
+                }
+            }
+
+            // SalesItems.SubTotal is already net of the line discount, so add
+            // the discount back to show the receipt-style subtotal.
+            decimal grossSubtotal = sale.Subtotal + sale.TotalDiscount;
+
+            productLines.Add(string.Empty);
+            quantityLines.Add(string.Empty);
+            priceLines.Add(string.Empty);
+
+            productLines.Add("Total items");
+            quantityLines.Add(totalQuantity.ToString(CultureInfo.InvariantCulture));
+            priceLines.Add(string.Empty);
+
+            productLines.Add("Subtotal");
+            quantityLines.Add(string.Empty);
+            priceLines.Add(grossSubtotal.ToString("N2", CultureInfo.InvariantCulture));
+
+            productLines.Add("Discount");
+            quantityLines.Add(string.Empty);
+            priceLines.Add(sale.TotalDiscount > 0
+                ? "-" + sale.TotalDiscount.ToString("N2", CultureInfo.InvariantCulture)
+                : 0m.ToString("N2", CultureInfo.InvariantCulture));
+
+            productLines.Add("VAT (" + (sale.TaxRate * 100m).ToString("0.##", CultureInfo.InvariantCulture) + "%)");
+            quantityLines.Add(string.Empty);
+            priceLines.Add(sale.TaxAmount.ToString("N2", CultureInfo.InvariantCulture));
+
+            productLines.Add("TOTAL");
+            quantityLines.Add(string.Empty);
+            priceLines.Add(sale.TotalAmount.ToString("N2", CultureInfo.InvariantCulture));
+
+            if (sale.RefundedAmount > 0)
+            {
+                productLines.Add("Refunded (after sale)");
+                quantityLines.Add(string.Empty);
+                priceLines.Add("-" + sale.RefundedAmount.ToString("N2", CultureInfo.InvariantCulture));
             }
 
             const string nl = "\r\n";
             Dictionary<string, string> values = new Dictionary<string, string>
             {
                 { "pOrderID", sale.InvoiceNumber },
-                { "pCustID", sale.CustomerID.ToString(CultureInfo.InvariantCulture) },
+                { "pCustID", sale.Cashier },
                 { "pCustName", sale.CustomerName },
                 { "pDate", sale.SaleDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) },
                 { "pTime", sale.SaleDate.ToString("hh:mm tt", CultureInfo.InvariantCulture) },
-                { "pTotalQty", totalQuantity.ToString(CultureInfo.InvariantCulture) },
-                { "pTotalAmount", sale.Subtotal.ToString("N2", CultureInfo.InvariantCulture) },
+                { "pTotalQty", sale.PaymentMethod + " " + sale.PaymentAmount.ToString("N2", CultureInfo.InvariantCulture) },
+                { "pTotalAmount", sale.ChangeDue.ToString("N2", CultureInfo.InvariantCulture) },
                 { "ProductName", string.Join(nl, productLines.ToArray()) },
                 { "Qty", string.Join(nl, quantityLines.ToArray()) },
                 { "Price", string.Join(nl, priceLines.ToArray()) }
@@ -158,7 +215,17 @@ namespace SalesManager.CrystalViewer
                 }
             }
 
-            int detailHeight = LineHeightTwips * Math.Max(1, sale.Items.Count);
+            // The .rpt was originally a generic "bill" layout. Reuse its labels
+            // for the details a SalesCore report needs (cashier, payment, change).
+            SetReportText(report, "Text7", "Cashier :");
+            SetReportText(report, "Text8", "Invoice No. :");
+            SetReportText(report, "Text9", "Customer :");
+            SetReportText(report, "Text15", "Payment :");
+            SetReportText(report, "Text16", "Change :");
+
+            // One extra line of padding: the summed 10pt line heights can be
+            // a few twips short, which used to clip the final TOTAL row.
+            int detailHeight = LineHeightTwips * (Math.Max(1, productLines.Count) + 1);
             foreach (Section section in report.ReportDefinition.Sections)
             {
                 foreach (ReportObject reportObject in section.ReportObjects)
@@ -173,6 +240,21 @@ namespace SalesManager.CrystalViewer
             }
         }
 
+        private static void SetReportText(ReportDocument report, string objectName, string text)
+        {
+            foreach (Section section in report.ReportDefinition.Sections)
+            {
+                foreach (ReportObject reportObject in section.ReportObjects)
+                {
+                    if (reportObject.Name == objectName && reportObject is TextObject textObject)
+                    {
+                        textObject.Text = text;
+                        return;
+                    }
+                }
+            }
+        }
+
         private static string FormatProductName(SaleReportData.Item item)
         {
             string name = item.ProductName;
@@ -180,10 +262,40 @@ namespace SalesManager.CrystalViewer
                 name = name + " (" + item.VariantDetails.Trim() + ")";
 
             // The report page is narrow receipt stock; keep names on one line so
-            // the Product/Qty/Price columns stay aligned.
-            if (name.Length > MaxProductNameLength)
-                name = name.Substring(0, MaxProductNameLength - 3) + "...";
-            return name;
+            // the Product/Qty/Price columns stay aligned. Crystal wraps a long
+            // value inside the 3350-twip Product column, which shifts every
+            // following row in that column only, so trim by measured width.
+            return FitToWidth(name, ProductNameMaxWidthPx);
+        }
+
+        private static string FitToWidth(string text, float maxWidth)
+        {
+            using (Bitmap measureBitmap = new Bitmap(1, 1))
+            using (Graphics graphics = Graphics.FromImage(measureBitmap))
+            {
+                if (MeasureWidth(graphics, text) <= maxWidth)
+                    return text;
+
+                const string suffix = "...";
+                int low = 0;
+                int high = text.Length;
+                while (low < high)
+                {
+                    int mid = (low + high + 1) / 2;
+                    string candidate = text.Substring(0, mid).TrimEnd() + suffix;
+                    if (MeasureWidth(graphics, candidate) <= maxWidth)
+                        low = mid;
+                    else
+                        high = mid - 1;
+                }
+
+                return text.Substring(0, low).TrimEnd() + suffix;
+            }
+        }
+
+        private static float MeasureWidth(Graphics graphics, string text)
+        {
+            return graphics.MeasureString(text, ProductNameFont, 10000, ProductNameFormat).Width;
         }
 
         // The .rpt still describes the sample bill table it was built from; the

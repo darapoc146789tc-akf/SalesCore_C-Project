@@ -14,6 +14,9 @@ namespace SalesManager.UI
 
         private UserModel _currentUser;
         private SalesReceiptModel _currentSaleReceipt;
+        // Sale finalized from this POS screen, so the Crystal Report button can
+        // reopen its report without going through Sales History.
+        private int? _lastFinalizedSaleId;
 
         private BindingSource _cartBindingSource;
 
@@ -412,6 +415,7 @@ namespace SalesManager.UI
                     int newSaleId = await _salesController.FinalizeSaleAsync(selectedCustomer.CustomerID);
                     await LoggerUtil.Instance.LogInfoAsync($"SALE SUCCESS! Sale ID: {newSaleId} finalized by user {_currentUser.UserID}. Grand Total: {grandTotal:C2}.");
                     MessageBox.Show($"Sale finalized successfully! Sale ID: {newSaleId}", "Sale Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    _lastFinalizedSaleId = newSaleId;
 
                     _currentSaleReceipt = new SalesReceiptModel
                     {
@@ -449,6 +453,19 @@ namespace SalesManager.UI
                 await LoggerUtil.Instance.LogExceptionAsync(ex, "CRITICAL: Unexpected error finalizing sale.");
                 MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void btnCrystalReport_Click(object sender, EventArgs e)
+        {
+            if (!_lastFinalizedSaleId.HasValue)
+            {
+                MessageBox.Show(
+                    "No sale has been processed in this session yet. Process a sale first, or open any sale from Sales History to view its Crystal Report.",
+                    "Crystal Report", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            CrystalReportLauncher.Open(_lastFinalizedSaleId.Value);
         }
 
         private async Task<int> GetSelectedCartVariantId()

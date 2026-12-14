@@ -15,6 +15,8 @@ namespace SalesManager.CrystalViewer
             internal string ProductName = string.Empty;
             internal string VariantDetails = string.Empty;
             internal int Quantity;
+            internal decimal UnitPrice;
+            internal decimal Discount;
             internal decimal SubTotal;
         }
 
@@ -24,7 +26,16 @@ namespace SalesManager.CrystalViewer
             internal DateTime SaleDate;
             internal int CustomerID;
             internal string CustomerName = string.Empty;
+            internal string Cashier = string.Empty;
+            internal string PaymentMethod = string.Empty;
+            internal decimal PaymentAmount;
+            internal decimal ChangeDue;
+            internal decimal TotalAmount;
+            internal decimal TaxRate;
+            internal decimal TaxAmount;
             internal decimal Subtotal;
+            internal decimal TotalDiscount;
+            internal decimal RefundedAmount;
             internal readonly List<Item> Items = new List<Item>();
         }
 
@@ -53,7 +64,16 @@ namespace SalesManager.CrystalViewer
                             SaleDate = reader.GetDateTime(reader.GetOrdinal("SaleDate")),
                             CustomerID = reader.GetInt32(reader.GetOrdinal("CustomerID")),
                             CustomerName = GetString(reader, "CustomerName"),
-                            Subtotal = reader.GetDecimal(reader.GetOrdinal("Subtotal"))
+                            Cashier = GetString(reader, "Cashier"),
+                            PaymentMethod = GetString(reader, "PaymentMethod"),
+                            PaymentAmount = reader.GetDecimal(reader.GetOrdinal("PaymentAmount")),
+                            ChangeDue = reader.GetDecimal(reader.GetOrdinal("ChangeDue")),
+                            TotalAmount = reader.GetDecimal(reader.GetOrdinal("TotalAmount")),
+                            TaxRate = reader.GetDecimal(reader.GetOrdinal("TaxRate")),
+                            TaxAmount = reader.GetDecimal(reader.GetOrdinal("TaxAmount")),
+                            Subtotal = reader.GetDecimal(reader.GetOrdinal("Subtotal")),
+                            TotalDiscount = reader.GetDecimal(reader.GetOrdinal("TotalDiscount")),
+                            RefundedAmount = reader.GetDecimal(reader.GetOrdinal("RefundedAmount"))
                         };
 
                         if (reader.NextResult())
@@ -65,6 +85,8 @@ namespace SalesManager.CrystalViewer
                                     ProductName = GetString(reader, "ProductName"),
                                     VariantDetails = GetString(reader, "VariantDetails"),
                                     Quantity = reader.GetInt32(reader.GetOrdinal("Quantity")),
+                                    UnitPrice = reader.GetDecimal(reader.GetOrdinal("UnitPrice")),
+                                    Discount = reader.GetDecimal(reader.GetOrdinal("Discount")),
                                     SubTotal = reader.GetDecimal(reader.GetOrdinal("SubTotal"))
                                 });
                             }

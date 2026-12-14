@@ -19,7 +19,7 @@
 | **Sales orders** | Create a pending order for a customer, review its items, then complete it into a paid sale or cancel it. Pending orders do not touch stock until they are completed. |
 | **Sales history and invoices** | Search every sale by invoice number, customer, cashier or date. Open a printable invoice with line items, discounts, VAT, payment method, amount paid, change and any refunds. |
 | **Returns and refunds** | Return part or all of a sale, choose the refund method and enter a reason. Returned stock goes back into inventory, and the refund is limited to the quantity and amount that is still returnable. |
-| **Reports** | Inventory and sales reports built from the saved data. Sales reports include tax, customer, payment and refund information. A selected sale can also be opened as an SAP Crystal Report from Sales History (companion viewer in `SalesManager.CrystalViewer`; needs the SAP Crystal runtime on the PC). |
+| **Reports** | Inventory and sales reports built from the saved data. Sales reports include tax, customer, payment and refund information. Any sale can also be opened as an SAP Crystal Report from the POS screen (right after a sale) or from Sales History (companion viewer in `SalesManager.CrystalViewer`; needs the SAP Crystal runtime on the PC). |
 
 ---
 
@@ -59,7 +59,7 @@
 
 | Crystal Report (SAP) | Sales History |
 | :---: | :---: |
-| ![Crystal Report](docs/screenshots/crystal-sale-report.png) | ![Sales History with Crystal Report button](docs/screenshots/sales-history-crystal.png) |
+| ![Crystal Report with cashier, items, discount, VAT, payment and change](docs/screenshots/crystal-sale-report.png) | ![Sales History with Crystal Report button](docs/screenshots/sales-history-crystal.png) |
 
 ### Cashier
 
@@ -84,7 +84,7 @@ A few things worth knowing:
 * **Roles are enforced in the code, not just the screens.** Only Admins can manage products, adjust inventory and see store-wide sales. Only Cashiers can make sales, and they can only see their own. Stock can never go below zero.
 * **Sales are all-or-nothing.** If updating the stock fails, the sale is cancelled too.
 * **Reports come from stored procedures** in the database.
-* **Crystal Reports run in a companion viewer.** SAP Crystal Reports only supports .NET Framework, so Sales History's **Crystal Report** button launches `SalesManager.CrystalViewer` (a small .NET Framework 4.8 x64 app) with the selected sale ID and your user ID/role; the viewer re-checks ownership (cashiers only open their own sales) and renders `Reports/SalesCore_SalesReport.rpt`. It needs the SAP Crystal runtime (64-bit) installed on the PC; if the viewer files are missing, the button shows a warning and the rest of the app is unaffected.
+* **Crystal Reports run in a companion viewer.** SAP Crystal Reports only supports .NET Framework, so the **Crystal Report** buttons on POS and Sales History launch `SalesManager.CrystalViewer` (a small .NET Framework 4.8 x64 app) with the sale ID and your user ID/role; the viewer re-checks ownership (cashiers only open their own sales) and renders `Reports/SalesCore_SalesReport.rpt` with the cashier, customer, line items, discounts, VAT, totals, payment method, amount paid and change. It needs the SAP Crystal runtime (64-bit) installed on the PC; if the viewer files are missing, the button shows a warning and the rest of the app is unaffected.
 * **Tax is configurable and calculated twice.** The UI shows the tax on the POS summary and receipt, and `sp_ProcessSaleTransaction` recalculates it on the server before saving, so a stale or tampered client total is rejected.
 * **Orders, sales, returns and stock move together.** `sp_CreateSalesOrder`, `sp_CompleteSalesOrder`, `sp_ProcessSaleReturn` and `sp_ProcessSaleTransaction` run in transactions. Completing an order or saving a sale reduces stock; a return adds the stock back and records the refund amount and method.
 * **Returns cannot exceed what is left.** `sp_ProcessSaleReturn` checks the original sale line, the quantity already returned and the refund total, so the same item cannot be refunded twice.
