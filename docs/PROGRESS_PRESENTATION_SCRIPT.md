@@ -379,11 +379,13 @@ interface.
 
 **SHOW:** one line in **Sales Cart**, `Total Items 1`, `Subtotal 199.00`.
 
-**CLICK:** the cart row to select it → **Update Quantity** → type `2` → **Save**.
+**CLICK:** the cart row to select it → **Update Quantity** → press **Ctrl+A** in
+the field, type `2` → **Save**.
 
 **SHOW:** `Total Items 2`, `Subtotal 398.00`.
 
-**CLICK:** the cart row → **Apply Discount** → type `10.00` → **Save**.
+**CLICK:** the cart row → **Apply Discount** → press **Ctrl+A**, type `10.00` →
+**Save**.
 
 **SHOW:** `Discount 10.00`, `Tax 46.56`, `Grand Total 434.56`.
 
@@ -400,7 +402,7 @@ total amount due."**
 
 ### 8c. Pay and finalize
 
-**CLICK:** **Apply Payment** → type `500.00` → **Save**.
+**CLICK:** **Apply Payment** → press **Ctrl+A**, type `500.00` → **Save**.
 
 **SHOW:** `Payment 500.00`, `Change 65.44`.
 
