@@ -86,7 +86,8 @@ that have no sales (Products → select → **Delete Product**; Customers → se
 | 8:00 | POS sale + receipt + Crystal | POS, discounts/taxes, invoice/receipt, Crystal |
 | 11:00 | Sales history + invoice + return/refund | Sales history, returns, refunds |
 | 13:00 | Reports | Reports/summaries, search/filter |
-| 14:00 | Closing | All remaining requirements |
+| 14:00 | Point out the 8 Sales requirements | Sales scope (8/8) |
+| 14:30 | Closing | All remaining requirements |
 
 ---
 
@@ -104,6 +105,13 @@ that have no sales (Products → select → **Delete Product**; Customers → se
 >
 > Today I will follow one item from setup to sale to report, and then show where
 > every requirement is covered."
+
+**SAY (name the eight Sales requirements early):**
+
+> "For the Sales scope, the eight requirements are: **Point of Sale, sales
+> orders, invoices and receipts, customer transactions, discounts and taxes,
+> sales returns, refunds, and sales history and reports.** I will point to each
+> one as it appears."
 
 **SAY (progress framing):**
 
@@ -560,7 +568,44 @@ integration; user-friendly interface.
 
 ---
 
-## 14:00 — Closing and requirement recap (1 minute)
+## 14:00 — Point out the 8 Sales requirements (1 minute)
+
+Use this when the panel reads the Sales scope list. It follows their exact order.
+**Point at the screen named, say the line, move on.** Print this table and hold
+it during the presentation.
+
+| # | Requirement | Point at | Say |
+|---|---|---|---|
+| 1 | **Point of Sale (POS)** | POS screen: product list, cart, **SALE SUMMARY** | "This is the Point of Sale: the cashier searches a product, builds the cart, sets quantity, applies a discount, takes payment and shows the change." |
+| 2 | **Sales orders** | Left menu → **Sales Orders**: the list, **+ New Order**, **Complete Order**, **Cancel Order** | "Sales orders are pending commitments. They become a paid sale when completed or can be cancelled, and stock only moves when the order is completed." |
+| 3 | **Invoices and receipts** | The printed **receipt** preview; then **Sales History** → select a sale → **View Invoice** | "Every sale produces a thermal receipt, and Sales History opens a printable invoice with the items, discount, VAT, payment and change." |
+| 4 | **Customer transactions** | POS **Customer** dropdown; **Customers** screen; Sales History search by customer | "Sales are tied to a customer record, with a Walk-in default. The customer's purchases can be searched in Sales History." |
+| 5 | **Discounts and taxes** | POS **SALE SUMMARY**: **Discount**, **Tax**, **Grand Total** | "The discount is applied to the line, and 12% VAT is calculated on the discounted subtotal. The server recalculates the tax before saving." |
+| 6 | **Sales returns** | Sales History → **Return / Refund**: **Return Quantity** and **Reason** | "A sale can be returned partially or fully with a reason, and the returned stock goes back into inventory." |
+| 7 | **Refunds** | **Return / Refund**: **Refund Method** and **Refund Total**; Sales History **Refunded** column | "The refund is recorded with its method and capped at the amount that is still returnable. A fully refunded sale cannot be returned again." |
+| 8 | **Sales history and reports** | **Sales History** filters; **Reports**: Sales Summary / Inventory Stock / Inventory Movement | "Sales History is searchable by invoice, customer, cashier, date and status. Reports summarize sales and inventory and can be exported or printed." |
+
+### Fast 60-second navigation order
+
+If you want to point at all eight without jumping around, use this route:
+
+1. **POS** → points **1**, **4** and **5** (cart, Customer dropdown, SALE SUMMARY).
+2. **Sales Orders** → point **2** (list and the three buttons).
+3. **Sales History** → select the sale → **View Invoice** → points **3** and the
+   history part of **8**.
+4. **Sales History** → **Return / Refund** → points **6** and **7** (Return
+   Quantity, Reason, Refund Method, Refund Total).
+5. **Reports** → point the rest of **8** (report type, period, Generate, Export,
+   Print).
+
+**SAY after the eight:**
+
+> "That is all eight Sales requirements, and each one is working in the same
+> system."
+
+---
+
+## 14:30 — Closing and requirement recap (1 minute)
 
 **SAY:**
 
@@ -570,11 +615,9 @@ integration; user-friendly interface.
 > reports, error handling, a user-friendly interface, and a properly related
 > database.
 >
-> For the Sales scope: we showed the POS, invoices and receipts, customer
-> transactions, discounts and taxes, sales returns, refunds, and sales history
-> and reports. Sales orders are also implemented — a pending order can be
-> completed into a paid sale or cancelled, and it only touches stock when it is
-> completed.
+> For the Sales scope, we just pointed out all eight: POS, sales orders, invoices
+> and receipts, customer transactions, discounts and taxes, sales returns,
+> refunds, and sales history and reports.
 >
 > The core flow is complete. The remaining work is packaging and an installer,
 > dashboard charts, and more automated tests before the final defense."
@@ -640,7 +683,8 @@ Keep the same story but cut the setup details:
    Crystal.
 7. **Sales History + return (1 min):** invoice, then return 1 unit.
 8. **Reports (30 sec):** Sales Summary → Generate.
-9. **Closing (30 sec):** read the requirement summary.
+9. **Closing (30 sec):** read the requirement summary; for the eight Sales items,
+   use the fast 60-second route if you have an extra minute.
 
 Skip the sales order demo and the product edit/delete demo. Mention them in the
 closing instead.
