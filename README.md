@@ -2,7 +2,7 @@
 
 **SalesCore** is a point-of-sale and inventory system for a clothing store. It is a Windows Forms desktop app built with C# and .NET 8, and it keeps its data in Microsoft SQL Server.
 
-**Development team (IT13 final project):** Arapoc, Dongie Ana Marie · Coronia, Ian Miguel · Nalzaro, Rhena Mae · Tuyac, Sophia Khym
+**Development team (IT13 final project):** Arapoc, Dongie Ana Marie; Coronia, Ian Miguel; Nalzaro, Rhena Mae; Tuyac, Sophia Khym
 
 ---
 
