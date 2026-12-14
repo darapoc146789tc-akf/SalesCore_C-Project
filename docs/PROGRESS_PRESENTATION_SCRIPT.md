@@ -282,6 +282,9 @@ design and relationships (product → variants).
 
 **SHOW:** the success message → **OK**.
 
+**CLICK:** search the SKU again (`DEMO-HOODIE-M-BLK`, **Search By:** `SKU`,
+**Search**) and click the demo row.
+
 **SHOW / POINT:** the **History Log List** gains a row with `+5`, the reason,
 your user and the time. The product list now shows stock `25`.
 
