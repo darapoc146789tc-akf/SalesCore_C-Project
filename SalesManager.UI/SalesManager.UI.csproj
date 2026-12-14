@@ -30,4 +30,20 @@
     </EmbeddedResource>
   </ItemGroup>
 
+  <!--
+    Copy the Crystal Reports viewer (a .NET Framework sidecar) next to the UI after every build,
+    so the "Crystal Report" button works when the app is started with F5 (Debug), not only from
+    the packaged Release build. Skipped automatically when the viewer has not been built.
+  -->
+  <Target Name="DeployCrystalViewer" AfterTargets="Build"
+          Condition="Exists('$(MSBuildProjectDirectory)\..\SalesManager.CrystalViewer\bin\Release\net48\SalesManager.CrystalViewer.exe')">
+    <ItemGroup>
+      <CrystalViewerFiles Include="$(MSBuildProjectDirectory)\..\SalesManager.CrystalViewer\bin\Release\net48\**\*.*"
+                          Exclude="$(MSBuildProjectDirectory)\..\SalesManager.CrystalViewer\bin\Release\net48\**\*.pdb" />
+    </ItemGroup>
+    <Copy SourceFiles="@(CrystalViewerFiles)"
+          DestinationFiles="@(CrystalViewerFiles->'$(OutDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
 </Project>

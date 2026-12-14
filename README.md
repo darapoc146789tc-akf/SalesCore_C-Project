@@ -124,7 +124,7 @@ This project was designed and built from scratch by the four members below. No o
 
 * **Visual Studio 2022 or 2026** with the **.NET desktop development** and **Data storage and processing** workloads. The `SalesManager.DB` project needs the second one (it installs SQL Server Data Tools), and `dotnet build` cannot build it.
 * **.NET 8 SDK**
-* **(Optional, only for the Crystal Report feature) SAP Crystal Reports runtime for .NET Framework, 64-bit (SP25).** The main app builds and runs without it. Building `SalesManager.CrystalViewer` requires it, because that project references the runtime's assemblies from the GAC; at runtime the viewer exe, its DLLs and its `Reports` folder must sit next to `SalesManager.UI.exe` (the packaging script copies them into the zip).
+* **(Optional, only for the Crystal Report feature) SAP Crystal Reports runtime for .NET Framework, 64-bit (SP25).** The main app builds and runs without it. Building `SalesManager.CrystalViewer` requires it, because that project references the runtime's assemblies from the GAC; at runtime the viewer exe, its DLLs and its `Reports` folder must sit next to `SalesManager.UI.exe` (the packaging script copies them into the zip, and the UI build copies an existing viewer build next to the app automatically, so **F5 works too**).
 * **A SQL Server to hold the database.** Pick one:
   * **LocalDB** is the easiest. It comes with the Data storage and processing workload.
   * **A full SQL Server instance** (Express or Developer edition) also works. See [Using SSMS or SQL Server Express](#using-ssms-or-sql-server-express).
