@@ -220,6 +220,7 @@ The same tests run automatically on GitHub for every push and pull request (see 
 ### Presentation docs
 
 * [docs/PROGRESS_REPORT_WALKTHROUGH.md](docs/PROGRESS_REPORT_WALKTHROUGH.md) — 8-minute progress-report script with exact clicks and printable cheat card.
+* [docs/DEMO_CLICK_TRACK.md](docs/DEMO_CLICK_TRACK.md) — pure click-by-click track for the whole demo (no speeches).
 * [docs/DEMO_SCRIPT_SIMPLE.md](docs/DEMO_SCRIPT_SIMPLE.md) — longer click-by-click final demo.
 * [docs/DEFENSE_ROADMAP.md](docs/DEFENSE_ROADMAP.md) — requirement audit, demo plan, Q&A.
 * [docs/REQUIREMENTS_CHECKLIST.md](docs/REQUIREMENTS_CHECKLIST.md) — requirement tick-boxes.
