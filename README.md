@@ -219,6 +219,7 @@ The same tests run automatically on GitHub for every push and pull request (see 
 
 ### Presentation docs
 
+* [docs/PROGRESS_PRESENTATION_SCRIPT.md](docs/PROGRESS_PRESENTATION_SCRIPT.md) — complete 15-minute progress walkthrough: add a product, variant, stock and customer, make a sale, take a return, open the reports and Crystal, with a requirement-by-requirement cheat sheet.
 * [docs/PROGRESS_REPORT_WALKTHROUGH.md](docs/PROGRESS_REPORT_WALKTHROUGH.md) — 8-minute progress-report script with exact clicks and printable cheat card.
 * [docs/DEMO_CLICK_TRACK.md](docs/DEMO_CLICK_TRACK.md) — pure click-by-click track for the whole demo (no speeches).
 * [docs/DEMO_SCRIPT_SIMPLE.md](docs/DEMO_SCRIPT_SIMPLE.md) — longer click-by-click final demo.
