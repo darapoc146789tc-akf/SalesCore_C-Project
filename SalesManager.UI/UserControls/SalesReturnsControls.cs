@@ -15,6 +15,14 @@ namespace SalesManager.UI
             InitializeComponent();
             _salesHistoryController = new SalesHistoryController();
 
+            var receipt = new Button
+            {
+                Text = "Receipt · Crystal", Size = btnViewSale.Size, Left = btnViewSale.Right + 12,
+                Top = btnViewSale.Top, BackColor = btnViewDetails.BackColor, ForeColor = Color.White,
+                Font = btnViewDetails.Font, FlatStyle = FlatStyle.Flat
+            };
+            receipt.Click += (_, _) => OpenReceipt();
+            Controls.Add(receipt);
             dtpFromDate.Value = DateTime.Today.AddDays(-30);
             dtpToDate.Value = DateTime.Today;
             cmbMethodFilter.SelectedIndex = 0;
@@ -138,63 +146,21 @@ namespace SalesManager.UI
             await Task.CompletedTask;
         }
 
-        private async void dgvReturns_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        private void dgvReturns_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0)
-            {
-                return;
-            }
-
-            SalesReturnModel? selected = dgvReturns.CurrentRow?.DataBoundItem as SalesReturnModel;
-            if (selected == null)
-            {
-                return;
-            }
-
-            try
-            {
-                SaleDetailsModel? details = await _salesHistoryController.GetSaleDetailsAsync(selected.SaleID);
-                if (details == null)
-                {
-                    return;
-                }
-
-                using SalesInvoiceForm invoiceForm = new SalesInvoiceForm(details);
-                invoiceForm.ShowDialog();
-            }
-            catch (Exception ex)
-            {
-                await LoggerUtil.Instance.LogExceptionAsync(ex, "Error opening original sale invoice.");
-                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            if (e.RowIndex >= 0) OpenReceipt();
         }
 
-        private async void btnViewSale_Click(object sender, EventArgs e)
+        private void OpenReceipt()
         {
-            SalesReturnModel? selected = dgvReturns.CurrentRow?.DataBoundItem as SalesReturnModel;
-            if (selected == null)
-            {
-                MessageBox.Show("Please select a return.", "Returns & Refunds", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
+            if (dgvReturns.CurrentRow?.DataBoundItem is SalesReturnModel row)
+                CrystalReportLauncher.OpenRefund(row.ReturnID);
+        }
 
-            try
-            {
-                SaleDetailsModel? details = await _salesHistoryController.GetSaleDetailsAsync(selected.SaleID);
-                if (details == null)
-                {
-                    MessageBox.Show("The original sale could not be found.", "Returns & Refunds", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
-                using SalesInvoiceForm invoiceForm = new SalesInvoiceForm(details);
-                invoiceForm.ShowDialog();
-            }
-            catch (Exception ex)
-            {
-                await LoggerUtil.Instance.LogExceptionAsync(ex, "Error opening original sale invoice.");
-                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+        private void btnViewSale_Click(object sender, EventArgs e)
+        {
+            if (dgvReturns.CurrentRow?.DataBoundItem is SalesReturnModel row)
+                CrystalReportLauncher.Open(row.SaleID);
         }
     }
 }

@@ -113,6 +113,7 @@ namespace SalesManager.UI
                     VariantID = product.VariantID,
                     ProductName = product.ProductName,
                     SKU = product.SKU,
+                    UnitOfMeasure = product.UnitOfMeasure,
                     VariantDetails = $"{product.Size}, {product.Color}",
                     CurrentStock = product.StockQuantity,
                     Quantity = quantity,

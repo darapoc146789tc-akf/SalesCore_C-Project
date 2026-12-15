@@ -320,6 +320,7 @@ namespace SalesManager.UI
 
             StringFormat format = StringFormat.GenericTypographic;
             SizeF whiteSize = g.MeasureString(whitePart, Font, int.MaxValue, format);
+            whiteSize.Width += 6;
 
             float x = 78f;
             float y = (bounds.Height - Font.GetHeight(g)) / 2f - 1f;

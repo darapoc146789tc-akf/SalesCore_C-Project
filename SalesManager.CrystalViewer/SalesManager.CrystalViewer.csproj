@@ -45,7 +45,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="Reports\SalesCore_SalesReport.rpt">
+    <Content Include="Reports\SalesCore_*.rpt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

@@ -11,14 +11,30 @@ namespace SalesManager.UI
 
         private SaleDetailsModel? _details;
 
-        public SalesReturnForm(int saleID)
+        private readonly bool _isVoid;
+
+        public SalesReturnForm(int saleID, bool isVoid = false)
         {
             InitializeComponent();
 
             _salesHistoryController = new SalesHistoryController();
             _saleID = saleID;
 
+            _isVoid = isVoid;
+            // Keep the confirmation and amount together even on a laptop display.
+            btnProcessReturn.Location = new Point(txtReason.Left, lblRefundAmount.Top);
+            btnClose.Location = new Point(txtReason.Right - btnClose.Width, btnProcessReturn.Top);
+            ClientSize = new Size(ClientSize.Width, btnProcessReturn.Bottom + 18);
             BuildGridColumns();
+            dgvReturnItems.Columns["ReturnQuantity"].DefaultCellStyle.BackColor = Color.AliceBlue;
+            if (isVoid)
+            {
+                Text = lblTitle.Text = "Void entire sale";
+                btnProcessReturn.Text = "Confirm Void";
+                txtReason.PlaceholderText = "Reason for voiding this invoice";
+                cmbRefundMethod.Enabled = false;
+                dgvReturnItems.ReadOnly = true;
+            }
             cmbRefundMethod.SelectedIndex = 0;
             txtReason.MaxLength = 200;
         }
@@ -91,6 +107,7 @@ namespace SalesManager.UI
                     return;
                 }
 
+                cmbRefundMethod.SelectedItem = _details.PaymentMethod;
                 lblInvoice.Text = _details.InvoiceNumber;
                 lblCustomer.Text = _details.CustomerName;
                 lblSaleDate.Text = _details.SaleDate.ToString("g");
@@ -103,11 +120,11 @@ namespace SalesManager.UI
                     int index = dgvReturnItems.Rows.Add(
                         item.ProductName,
                         item.SKU,
-                        item.VariantDetails,
+                        $"{item.VariantDetails} / {item.UnitOfMeasure}",
                         item.Quantity,
                         item.RefundedQuantity,
-                        0,
-                        "?0.00");
+                        _isVoid ? item.Quantity : 0,
+                        CalculateLineRefund(item, _isVoid ? item.Quantity : 0).ToString("C2"));
 
                     dgvReturnItems.Rows[index].Tag = item;
 
@@ -231,17 +248,20 @@ namespace SalesManager.UI
                     throw new InvalidOperationException("Please enter a return quantity for at least one item.");
                 }
 
+                if (_isVoid && MessageBox.Show($"Void {_details.InvoiceNumber}, reverse {_details.TotalAmount:C2} and restore all stock?",
+                    "Confirm Void", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                    return;
+
+                btnProcessReturn.Enabled = false;
                 SalesReturnResultModel result = await _salesHistoryController.ProcessReturnAsync(
-                    _saleID, cmbRefundMethod.Text, txtReason.Text, items);
+                    _saleID, cmbRefundMethod.Text, txtReason.Text, items, _isVoid);
 
                 await LoggerUtil.Instance.LogInfoAsync(
                     $"Return {result.ReturnID} processed for sale {_saleID}. Refund: {result.RefundAmount:C2}.");
 
-                MessageBox.Show(
-                    $"Return processed successfully.\n\nReturn No.: RET-{result.ReturnID:000000}\nRefund: {result.RefundAmount:C2}\nMethod: {cmbRefundMethod.Text}",
-                    "Return Complete",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                MessageBox.Show($"RET-{result.ReturnID:000000} saved. Amount: {result.RefundAmount:C2}",
+                    _isVoid ? "Sale voided" : "Refund recorded", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                CrystalReportLauncher.OpenRefund(result.ReturnID);
 
                 DialogResult = DialogResult.OK;
                 Close();
@@ -256,6 +276,7 @@ namespace SalesManager.UI
                 await LoggerUtil.Instance.LogExceptionAsync(ex, "Error processing sales return.");
                 MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+            finally { btnProcessReturn.Enabled = true; }
         }
 
         private void btnClose_Click(object sender, EventArgs e)

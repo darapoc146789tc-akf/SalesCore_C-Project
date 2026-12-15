@@ -15,6 +15,7 @@ namespace SalesManager.UI
             InitializeComponent();
             _salesHistoryController = new SalesHistoryController();
 
+            btnVoid.Visible = btnReturn.Visible = Roles.CanReverseSales(SessionUtil.Instance.RequireLogin().Role);
             dtpFromDate.Value = DateTime.Today.AddDays(-30);
             dtpToDate.Value = DateTime.Today;
             cmbStatusFilter.SelectedIndex = 0;
@@ -135,48 +136,15 @@ namespace SalesManager.UI
             await LoadHistory();
         }
 
-        private async void btnViewInvoice_Click(object sender, EventArgs e)
+        private void dgvSales_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
-            await ViewSelectedInvoice();
+            if (e.RowIndex >= 0) btnCrystalReport_Click(sender, e);
         }
 
-        private async void dgvSales_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex >= 0)
-            {
-                await ViewSelectedInvoice();
-            }
-        }
+        private void btnVoid_Click(object sender, EventArgs e) => ReverseSale(true);
+        private void btnReturn_Click(object sender, EventArgs e) => ReverseSale(false);
 
-        private async Task ViewSelectedInvoice()
-        {
-            SalesHistoryItemModel? selected = dgvSales.CurrentRow?.DataBoundItem as SalesHistoryItemModel;
-            if (selected == null)
-            {
-                MessageBox.Show("Please select a sale.", "Sales History", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            try
-            {
-                SaleDetailsModel? details = await _salesHistoryController.GetSaleDetailsAsync(selected.SaleID);
-                if (details == null)
-                {
-                    MessageBox.Show("The selected sale could not be found.", "Sales History", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
-                using SalesInvoiceForm invoiceForm = new SalesInvoiceForm(details);
-                invoiceForm.ShowDialog();
-            }
-            catch (Exception ex)
-            {
-                await LoggerUtil.Instance.LogExceptionAsync(ex, "Error opening sale invoice.");
-                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        private async void btnReturn_Click(object sender, EventArgs e)
+        private async void ReverseSale(bool isVoid)
         {
             SalesHistoryItemModel? selected = dgvSales.CurrentRow?.DataBoundItem as SalesHistoryItemModel;
             if (selected == null)
@@ -185,13 +153,18 @@ namespace SalesManager.UI
                 return;
             }
 
-            if (selected.RefundedAmount >= selected.TotalAmount)
+            if (isVoid && selected.Status != "Completed")
+            {
+                MessageBox.Show("Only a sale with no previous returns can be voided.", "Void Sale");
+                return;
+            }
+            if (selected.Status is "Voided" or "Refunded")
             {
                 MessageBox.Show("This sale has already been fully refunded.", "Sales Return", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
-            using SalesReturnForm returnForm = new SalesReturnForm(selected.SaleID);
+            using SalesReturnForm returnForm = new SalesReturnForm(selected.SaleID, isVoid);
             if (returnForm.ShowDialog() == DialogResult.OK)
             {
                 await LoadHistory();

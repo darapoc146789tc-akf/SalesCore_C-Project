@@ -29,7 +29,6 @@ namespace SalesManager.UI
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(PointOfSalesControls));
             btnRemoveItem = new Button();
             lblChange = new Label();
             label23 = new Label();
@@ -77,8 +76,6 @@ namespace SalesManager.UI
             btnApplyDiscount = new Button();
             btnUpdateQuantity = new Button();
             btnCrystalReport = new Button();
-            saleReceiptDocument = new System.Drawing.Printing.PrintDocument();
-            saleReceiptPreview = new PrintPreviewDialog();
             timeTrackerTimer = new System.Windows.Forms.Timer(components);
             panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)tblAvailableProducts).BeginInit();
@@ -96,7 +93,7 @@ namespace SalesManager.UI
             btnRemoveItem.Name = "btnRemoveItem";
             btnRemoveItem.Size = new Size(250, 44);
             btnRemoveItem.TabIndex = 85;
-            btnRemoveItem.Text = "Void Item";
+            btnRemoveItem.Text = "Remove Item";
             btnRemoveItem.UseVisualStyleBackColor = false;
             btnRemoveItem.Click += btnRemoveItem_Click;
             // 
@@ -650,20 +647,6 @@ namespace SalesManager.UI
             btnCrystalReport.UseVisualStyleBackColor = false;
             btnCrystalReport.Click += btnCrystalReport_Click;
             // 
-            // saleReceiptDocument
-            // 
-            saleReceiptDocument.PrintPage += saleReceiptDocument_PrintPage;
-            // 
-            // saleReceiptPreview
-            // 
-            saleReceiptPreview.AutoScrollMargin = new Size(0, 0);
-            saleReceiptPreview.AutoScrollMinSize = new Size(0, 0);
-            saleReceiptPreview.ClientSize = new Size(400, 300);
-            saleReceiptPreview.Enabled = true;
-            saleReceiptPreview.Icon = (Icon)resources.GetObject("saleReceiptPreview.Icon");
-            saleReceiptPreview.Name = "saleReceiptPreview";
-            saleReceiptPreview.Visible = false;
-            // 
             // timeTrackerTimer
             // 
             timeTrackerTimer.Interval = 1000;
@@ -747,8 +730,6 @@ namespace SalesManager.UI
         private Label label14;
         private Label lblCurrentCashierName;
         private Label lblDate;
-        private System.Drawing.Printing.PrintDocument saleReceiptDocument;
-        private PrintPreviewDialog saleReceiptPreview;
         private Label lblTime;
         private Label label16;
         private Label labelCustomer;

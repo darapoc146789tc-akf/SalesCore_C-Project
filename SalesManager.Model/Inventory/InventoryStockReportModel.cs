@@ -3,6 +3,8 @@
     public class InventoryStockReportModel
     {
         public string SKU { get; set; } = string.Empty;
+        [System.ComponentModel.DisplayName("Unit")]
+        public string UnitOfMeasure { get; set; } = "Piece";
         public string ProductName { get; set; } = string.Empty;
         public string CategoryName { get; set; } = string.Empty;
         public string VariantDetails { get; set; } = string.Empty;

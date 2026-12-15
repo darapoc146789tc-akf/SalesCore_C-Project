@@ -57,6 +57,7 @@ namespace SalesManager.Repository
                                 ProductID = sqlDataReader.GetInt32(sqlDataReader.GetOrdinal("ProductID")),
                                 ProductName = sqlDataReader.GetString(sqlDataReader.GetOrdinal("ProductName")),
                                 SKU = sqlDataReader.GetString(sqlDataReader.GetOrdinal("SKU")),
+                                UnitOfMeasure = sqlDataReader.GetString(sqlDataReader.GetOrdinal("UnitOfMeasure")),
                                 Size = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Size")),
                                 Color = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Color")),
                                 SellingPrice = sqlDataReader.GetDecimal(sqlDataReader.GetOrdinal("SellingPrice")),
@@ -177,6 +178,7 @@ namespace SalesManager.Repository
                                 VariantDetails = sqlDataReader.GetString(sqlDataReader.GetOrdinal("VariantDetails")),
                                 Category = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Category")),
                                 SKU = sqlDataReader.GetString(sqlDataReader.GetOrdinal("SKU")),
+                                UnitOfMeasure = sqlDataReader.GetString(sqlDataReader.GetOrdinal("UnitOfMeasure")),
                                 Quantity = sqlDataReader.GetInt32(sqlDataReader.GetOrdinal("Quantity")),
                                 UnitPrice = sqlDataReader.GetDecimal(sqlDataReader.GetOrdinal("UnitPrice")),
                                 Discount = sqlDataReader.GetDecimal(sqlDataReader.GetOrdinal("Discount")),
@@ -200,8 +202,8 @@ namespace SalesManager.Repository
             {
                 await sqlConnection.OpenAsync();
 
-                string query = @"SELECT SUM(TotalAmount) FROM Sales 
-                                WHERE 
+                string query = @"SELECT SUM(TotalAmount) FROM Sales S
+                                WHERE NOT EXISTS (SELECT 1 FROM SalesReturns R WHERE R.SaleID = S.SaleID AND R.IsVoid = 1) AND
                                     ProcessedByUserID = @UserID 
                                     AND CAST(SaleDate AS DATE) = CAST(GETDATE() AS DATE);";
 
@@ -235,7 +237,8 @@ namespace SalesManager.Repository
                             SalesItems SI ON S.SaleID = SI.SaleID
                         WHERE
                             S.ProcessedByUserID = @UserID
-                            AND CAST(S.SaleDate AS DATE) = CAST(GETDATE() AS DATE);";
+                            AND NOT EXISTS (SELECT 1 FROM SalesReturns R WHERE R.SaleID = S.SaleID AND R.IsVoid = 1)
+                                AND CAST(S.SaleDate AS DATE) = CAST(GETDATE() AS DATE);";
 
                 using (SqlCommand sqlCommand = new SqlCommand(query, sqlConnection))
                 {
@@ -259,6 +262,7 @@ namespace SalesManager.Repository
                                 Sales S ON SI.SaleID = S.SaleID
                             WHERE 
                                 S.ProcessedByUserID = @UserID 
+                                AND NOT EXISTS (SELECT 1 FROM SalesReturns R WHERE R.SaleID = S.SaleID AND R.IsVoid = 1)
                                 AND CAST(S.SaleDate AS DATE) = CAST(GETDATE() AS DATE);";
 
                 using (SqlCommand sqlCommand = new SqlCommand(query, sqlConnection))
@@ -278,8 +282,8 @@ namespace SalesManager.Repository
             {
                 await sqlConnection.OpenAsync();
 
-                string query = @"SELECT COUNT(SaleID) FROM Sales 
-                                WHERE 
+                string query = @"SELECT COUNT(SaleID) FROM Sales S
+                                WHERE NOT EXISTS (SELECT 1 FROM SalesReturns R WHERE R.SaleID = S.SaleID AND R.IsVoid = 1) AND
                                     ProcessedByUserID = @UserID 
                                     AND CAST(SaleDate AS DATE) = CAST(GETDATE() AS DATE);";
 
@@ -300,7 +304,7 @@ namespace SalesManager.Repository
             {
                 await sqlConnection.OpenAsync();
 
-                string query = "SELECT SUM(TotalAmount) FROM Sales WHERE CAST(SaleDate AS DATE) = CAST(GETDATE() AS DATE);";
+                string query = "SELECT SUM(TotalAmount) FROM Sales S WHERE NOT EXISTS (SELECT 1 FROM SalesReturns R WHERE R.SaleID = S.SaleID AND R.IsVoid = 1) AND CAST(SaleDate AS DATE) = CAST(GETDATE() AS DATE);";
                 using (SqlCommand sqlCommand = new SqlCommand(query, sqlConnection))
                 {
                     object? result = await sqlCommand.ExecuteScalarAsync();
@@ -317,7 +321,7 @@ namespace SalesManager.Repository
             {
                 await sqlConnection.OpenAsync();
 
-                string query = "SELECT COUNT(SaleID) FROM Sales WHERE CAST(SaleDate AS DATE) = CAST(GETDATE() AS DATE);";
+                string query = "SELECT COUNT(SaleID) FROM Sales S WHERE NOT EXISTS (SELECT 1 FROM SalesReturns R WHERE R.SaleID = S.SaleID AND R.IsVoid = 1) AND CAST(SaleDate AS DATE) = CAST(GETDATE() AS DATE);";
                 using (SqlCommand sqlCommand = new SqlCommand(query, sqlConnection))
                 {
                     object? result = await sqlCommand.ExecuteScalarAsync();

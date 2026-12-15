@@ -9,6 +9,7 @@ BEGIN
         RI.SaleItemID,
         P.ProductName,
         PV.SKU,
+        PV.UnitOfMeasure,
         PV.Size + ', ' + PV.Color AS VariantDetails,
         RI.Quantity,
         RI.UnitPrice,

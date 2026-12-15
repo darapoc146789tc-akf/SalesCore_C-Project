@@ -15,6 +15,7 @@ BEGIN
         PV.Size + ', ' + PV.Color AS VariantDetails,
         CAT.CategoryName AS Category,
         PV.SKU,
+        PV.UnitOfMeasure,
         SI.Quantity,
         SI.UnitPrice,
         SI.Discount,
@@ -41,7 +42,8 @@ BEGIN
     LEFT JOIN
         Customers C ON S.CustomerID = C.CustomerID
     WHERE
-        S.SaleDate >= @StartDate
+        NOT EXISTS (SELECT 1 FROM SalesReturns R WHERE R.SaleID = S.SaleID AND R.IsVoid = 1)
+        AND S.SaleDate >= @StartDate
         AND S.SaleDate <= @EndDate
         AND (@ProcessedByUserID IS NULL OR S.ProcessedByUserID = @ProcessedByUserID)
     ORDER BY

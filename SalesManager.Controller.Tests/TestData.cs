@@ -21,7 +21,7 @@ namespace SalesManager.Controller.Tests
             SessionUtil.Instance.Logout();
         }
 
-        private static void LoginAs(string role, int userId)
+        public static void LoginAs(string role, int userId)
         {
             SessionUtil.Instance.SetLoggedInUser(new UserModel
             {

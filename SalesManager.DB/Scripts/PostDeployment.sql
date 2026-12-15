@@ -25,6 +25,10 @@ BEGIN
     PRINT 'Initial cashier user rhenamae inserted.';
 END
 
+IF NOT EXISTS (SELECT 1 FROM Users WHERE Username = 'manager')
+    INSERT INTO Users (FirstName, LastName, Username, HashedPassword, Role)
+    VALUES ('Store', 'Manager', 'manager', '$2a$12$teqaBcByac75s0IEmoU/3ud1zIVf.Z88zhXfYY.Dxc5rSUqCXUxTe', 'Manager');
+
 -- Seed only the missing categories. Existing categories (and any products
 -- pointing at them) are never deleted or renumbered on re-publish.
 SET IDENTITY_INSERT Categories ON;

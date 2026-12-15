@@ -4,8 +4,6 @@ using SalesManager.Model.Enums;
 using SalesManager.Model.Inventory;
 using SalesManager.Model.Sale;
 using SalesManager.Util;
-using System.Drawing.Printing;
-using System.Reflection;
 using System.Text;
 
 namespace SalesManager.UI
@@ -24,8 +22,6 @@ namespace SalesManager.UI
         private UserModel _currentUser;
         private ReportType _reportType;
 
-        private int _currentPrintPage;
-        private int _currentPageNumber;
 
         private struct ReportTimeFrame
         {
@@ -46,6 +42,7 @@ namespace SalesManager.UI
             _reportType = ReportType.SalesSummary;
 
             InitializeControls();
+            dgvReport.AllowUserToAddRows = false;
         }
 
         private void InitializeControls()
@@ -64,10 +61,6 @@ namespace SalesManager.UI
             );
             cmbProcessedBy.SelectedIndex = 0;
 
-            reportDocument.DefaultPageSettings.Margins = new Margins(50, 50, 50, 50);
-            reportDocument.PrintPage -= reportDocument_PrintPage;
-            reportDocument.PrintPage += reportDocument_PrintPage;
-            reportPreviewDialog.Document = reportDocument;
         }
 
         private void SetupReportsUI()
@@ -403,398 +396,55 @@ namespace SalesManager.UI
             }
         }
 
-        private float DrawReportKPIs(Graphics graphics, float leftMargin, float pageWidth, float yPosition)
+        private void btnPrintReport_Click(object sender, EventArgs e)
         {
-            using (Font kpiHeaderFont = new Font("Arial", 8, FontStyle.Bold))
-            using (Font kpiValueFont = new Font("Arial", 14, FontStyle.Bold))
-            using (Font kpiSubFont = new Font("Arial", 7, FontStyle.Regular))
-            using (SolidBrush textBrush = new SolidBrush(Color.Black))
-            using (SolidBrush subBrush = new SolidBrush(Color.Gray))
-            using (SolidBrush boxBrush = new SolidBrush(Color.FromArgb(245, 245, 245)))
+            if (dgvReport.DataSource == null)
             {
-                float columnWidth = (pageWidth - 40) / 3f;
-                float boxHeight = 80;
-                float padding = 10;
-                float currentX = leftMargin;
-
-                List<(string header, string value, string sub)> kpiData = new();
-
-                if (_currentKPIModel is SalesReportKPIModel salesKPI)
-                {
-                    kpiData.Add(("TOTAL SALES REVENUE", salesKPI.TotalSalesRevenue.ToString("C2"),
-                        PluralUtil.Count(salesKPI.TransactionCount, "transaction", "transactions")));
-                    kpiData.Add(("TOTAL ITEMS SOLD", salesKPI.ItemsSoldCount.ToString("N0"), ""));
-                    kpiData.Add(("AVERAGE SALE VALUE", salesKPI.AverageSaleValue.ToString("C2"), ""));
-                }
-                else if (_currentKPIModel is InventoryStockKPIModel stockKPI)
-                {
-                    kpiData.Add(("LOW STOCK ITEMS", stockKPI.TotalSKUsBelowReorderLevel.ToString("N0"),
-                        $"Rate: {(stockKPI.LowStockRate / 100m):P2}"));
-                    kpiData.Add(("TOTAL SKUs IN STOCK", stockKPI.TotalSKUsInStock.ToString("N0"), ""));
-                    kpiData.Add(("TOTAL INVENTORY VALUE", stockKPI.TotalInventoryValue.ToString("C2"), ""));
-                }
-                else if (_currentKPIModel is InventoryMovementKPIModel movementKPI)
-                {
-                    kpiData.Add(("TOTAL UNITS SOLD", movementKPI.TotalUnitsSold.ToString("N0"),
-                        $"{movementKPI.TotalUnitsReceived:N0} received"));
-                    kpiData.Add(("TOTAL ADJUSTMENTS", movementKPI.TotalAdjustments.ToString("N0"), ""));
-                    kpiData.Add(("NET INVENTORY CHANGE", movementKPI.NetInventoryChange.ToString("N0"), ""));
-                }
-
-                foreach (var (header, value, sub) in kpiData)
-                {
-                    // Draw box background
-                    graphics.FillRectangle(boxBrush, currentX, yPosition, columnWidth, boxHeight);
-                    graphics.DrawRectangle(Pens.LightGray, currentX, yPosition, columnWidth, boxHeight);
-
-                    // Draw content
-                    float textX = currentX + padding;
-                    float textY = yPosition + padding;
-
-                    graphics.DrawString(header, kpiHeaderFont, subBrush, textX, textY);
-                    textY += kpiHeaderFont.GetHeight(graphics) + 5;
-
-                    graphics.DrawString(value, kpiValueFont, textBrush, textX, textY);
-                    textY += kpiValueFont.GetHeight(graphics) + 2;
-
-                    if (!string.IsNullOrEmpty(sub))
-                    {
-                        graphics.DrawString(sub, kpiSubFont, subBrush, textX, textY);
-                    }
-
-                    currentX += columnWidth + 20; // 20 for spacing
-                }
-
-                return yPosition + boxHeight + 10;
-            }
-        }
-
-        private void reportDocument_PrintPage(object sender, PrintPageEventArgs e)
-        {
-            Graphics? maybeGraphics = e.Graphics;
-            if (maybeGraphics == null)
-            {
-                e.HasMorePages = false;
+                MessageBox.Show("Generate a report first.", "Crystal Reports");
                 return;
             }
 
-            Graphics graphics = maybeGraphics;
-            graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
-
-            float xPos = e.MarginBounds.Left;
-            float yPos = e.MarginBounds.Top;
-            float margin = e.MarginBounds.Left;
-            float pageWidth = e.MarginBounds.Width;
-
-            using (Font companyFont = new Font("Arial", 20, FontStyle.Bold))
-            using (Font taglineFont = new Font("Arial", 9, FontStyle.Italic))
+            CrystalReportLauncher.OpenSummary(writer =>
             {
-                string companyName = "SALESCORE";
-                graphics.DrawString(companyName, companyFont, Brushes.Black, xPos, yPos);
-                yPos += companyFont.GetHeight(graphics) + 2;
-
-                graphics.DrawString("Point of Sale & Inventory Management System", taglineFont, Brushes.Gray, xPos, yPos);
-                yPos += taglineFont.GetHeight(graphics) + 20;
-            }
-
-            using (Pen thickPen = new Pen(Color.Black, 2))
-            {
-                graphics.DrawLine(thickPen, margin, yPos, e.MarginBounds.Right, yPos);
-                yPos += 15;
-            }
-
-            using (Font titleFont = new Font("Arial", 18, FontStyle.Bold))
-            {
-                string reportTitle = $"{_reportType.GetDescription()} Report".ToUpper();
-                SizeF titleSize = graphics.MeasureString(reportTitle, titleFont);
-                float titleX = margin + (pageWidth - titleSize.Width) / 2;
-                graphics.DrawString(reportTitle, titleFont, Brushes.Black, titleX, yPos);
-                yPos += titleSize.Height + 20;
-            }
-
-            using (Font metaFont = new Font("Arial", 9))
-            using (Font metaBoldFont = new Font("Arial", 9, FontStyle.Bold))
-            {
-                float metaColumnWidth = pageWidth / 2;
-                float leftColumnX = margin;
-                float rightColumnX = margin + metaColumnWidth;
-                float metaStartY = yPos;
-                float lineSpacing = metaFont.GetHeight(graphics) + 4;
-
-                graphics.DrawString("Report Generated:", metaBoldFont, Brushes.Black, leftColumnX, yPos);
-                graphics.DrawString(DateTime.Now.ToString("MMMM dd, yyyy hh:mm tt"), metaFont, Brushes.Black, leftColumnX + 120, yPos);
-                yPos += lineSpacing;
-
-                graphics.DrawString("Generated By:", metaBoldFont, Brushes.Black, leftColumnX, yPos);
-                graphics.DrawString(_currentUser.FullName, metaFont, Brushes.Black, leftColumnX + 120, yPos);
-                yPos += lineSpacing;
-
-                yPos = metaStartY;
-
-                if (_reportType == ReportType.SalesSummary || _reportType == ReportType.InventoryMovement)
+                writer.Write(lblReportHeader.Text);
+                writer.Write(_currentUser.FullName);
+                writer.Write(DateTime.Now.ToString("g"));
+                writer.Write($"{lblLeftKPIHeader.Text}: {lblLeftKPI.Text} • {lblLeftSubKPI.Text}");
+                writer.Write($"{lblMiddleKPIHeader.Text}: {lblMiddleKPI.Text}");
+                writer.Write("Product / details");
+                writer.Write(_currentReportList is List<InventoryStockReportModel> ? "Stock" : "Qty");
+                writer.Write(_currentReportList switch
                 {
-                    ReportTimeFrame timeFrame = GetReportTimeFrame();
-                    graphics.DrawString("Report Period:", metaBoldFont, Brushes.Black, rightColumnX, yPos);
-
-                    string periodText = timeFrame.Period;
-                    if (timeFrame.StartDate.HasValue && timeFrame.EndDate.HasValue)
+                    List<SalesReportItemModel> => "Revenue",
+                    List<InventoryStockReportModel> => "Reorder",
+                    _ => "Ref."
+                });
+                writer.Write(lblRightKPIHeader.Text);
+                writer.Write(lblRightKPI.Text);
+                writer.Write(dgvReport.Rows.Count.ToString());
+                writer.Write(dgvReport.Rows.Count);
+                foreach (DataGridViewRow row in dgvReport.Rows)
+                {
+                    switch (row.DataBoundItem)
                     {
-                        periodText = $"{timeFrame.StartDate.Value:MMM dd, yyyy} - {timeFrame.EndDate.Value:MMM dd, yyyy}";
-                    }
-
-                    graphics.DrawString(periodText, metaFont, Brushes.Black, rightColumnX + 100, yPos);
-                    yPos += lineSpacing;
-                }
-
-                if (_reportType == ReportType.SalesSummary && !cmbProcessedBy.Text.Equals("All Cashier"))
-                {
-                    graphics.DrawString("Processed By:", metaBoldFont, Brushes.Black, rightColumnX, yPos);
-                    graphics.DrawString(cmbProcessedBy.Text, metaFont, Brushes.Black, rightColumnX + 100, yPos);
-                    yPos += lineSpacing;
-                }
-
-                yPos = Math.Max(yPos, metaStartY + lineSpacing * 2) + 15;
-            }
-
-            graphics.DrawLine(Pens.Gray, margin, yPos, e.MarginBounds.Right, yPos);
-            yPos += 20;
-
-            using (Font sectionFont = new Font("Arial", 11, FontStyle.Bold))
-            {
-                graphics.DrawString("KEY PERFORMANCE INDICATORS", sectionFont, Brushes.Black, margin, yPos);
-                yPos += sectionFont.GetHeight(graphics) + 10;
-            }
-
-            yPos = DrawReportKPIs(graphics, margin, pageWidth, yPos);
-            yPos += 20;
-
-            graphics.DrawLine(Pens.Gray, margin, yPos, e.MarginBounds.Right, yPos);
-            yPos += 15;
-
-            using (Font sectionFont = new Font("Arial", 11, FontStyle.Bold))
-            {
-                graphics.DrawString("DETAILED REPORT DATA", sectionFont, Brushes.Black, margin, yPos);
-                yPos += sectionFont.GetHeight(graphics) + 10;
-            }
-
-            List<(string PropertyName, string DisplayName, int Width, string Format)> columnConfig = new();
-            IEnumerable<object>? dataList = _currentReportList as IEnumerable<object>;
-
-            switch (_reportType)
-            {
-                case ReportType.SalesSummary:
-                    columnConfig.Add(("SaleDate", "Date", 100, "date"));
-                    columnConfig.Add(("ProductName", "Product Name", 200, "text"));
-                    columnConfig.Add(("VariantDetails", "Variant", 130, "text"));
-                    columnConfig.Add(("Quantity", "Qty", 50, "number"));
-                    columnConfig.Add(("Revenue", "Revenue", 90, "currency"));
-                    columnConfig.Add(("GrossProfit", "Profit", 90, "currency"));
-                    break;
-                case ReportType.InventoryStock:
-                    columnConfig.Add(("SKU", "SKU", 90, "text"));
-                    columnConfig.Add(("ProductName", "Product Name", 180, "text"));
-                    columnConfig.Add(("VariantDetails", "Variant", 130, "text"));
-                    columnConfig.Add(("StockQuantity", "Stock", 70, "number"));
-                    columnConfig.Add(("ReorderLevel", "Reorder", 70, "number"));
-                    columnConfig.Add(("Status", "Status", 90, "text"));
-                    break;
-                case ReportType.InventoryMovement:
-                    columnConfig.Add(("ChangeDate", "Date", 100, "date"));
-                    columnConfig.Add(("SKU", "SKU", 80, "text"));
-                    columnConfig.Add(("ProductName", "Product", 160, "text"));
-                    columnConfig.Add(("Reason", "Reason", 120, "text"));
-                    columnConfig.Add(("QuantityChange", "Change", 70, "number"));
-                    columnConfig.Add(("TransactionReferenceID", "Ref ID", 90, "text"));
-                    break;
-            }
-
-            if (dataList == null || !dataList.Any() || !columnConfig.Any())
-            {
-                using (Font noDataFont = new Font("Arial", 10, FontStyle.Italic))
-                {
-                    string noDataText = "No data available for the selected criteria.";
-                    SizeF noDataSize = graphics.MeasureString(noDataText, noDataFont);
-                    float noDataX = margin + (pageWidth - noDataSize.Width) / 2;
-                    graphics.DrawString(noDataText, noDataFont, Brushes.Gray, noDataX, yPos + 20);
-                }
-                e.HasMorePages = false;
-                DrawPageFooter(graphics, e, _currentPageNumber);
-                return;
-            }
-
-            using (Font headerFont = new Font("Arial", 9, FontStyle.Bold))
-            using (SolidBrush headerBrush = new SolidBrush(Color.FromArgb(240, 240, 240)))
-            {
-                float headerHeight = headerFont.GetHeight(graphics) + 10;
-                graphics.FillRectangle(headerBrush, margin, yPos, pageWidth, headerHeight);
-                graphics.DrawRectangle(Pens.Black, margin, yPos, pageWidth, headerHeight);
-
-                float currentX = margin + 5;
-                foreach (var (propName, displayName, width, format) in columnConfig)
-                {
-                    graphics.DrawString(displayName, headerFont, Brushes.Black, currentX, yPos + 5);
-                    currentX += width;
-                }
-
-                yPos += headerHeight;
-            }
-
-            List<object> dataAsList = dataList.ToList();
-            PropertyInfo[] properties = dataAsList.FirstOrDefault()?.GetType().GetProperties() ?? Array.Empty<PropertyInfo>();
-
-            float rowHeight;
-            int maxRows;
-            int rowsPrinted = 0;
-            float tableStartY = yPos;
-
-            using (Font dataFont = new Font("Arial", 8))
-            {
-                rowHeight = dataFont.GetHeight(graphics) + 8;
-                float availableHeight = e.MarginBounds.Bottom - yPos - 50;
-                maxRows = Math.Max(1, (int)(availableHeight / rowHeight));
-                bool isAlternateRow = false;
-
-                using (StringFormat format = new StringFormat(StringFormat.GenericTypographic)
-                {
-                    Trimming = StringTrimming.EllipsisCharacter,
-                    FormatFlags = StringFormatFlags.NoWrap,
-                    LineAlignment = StringAlignment.Center
-                })
-                {
-                    while (_currentPrintPage < dataAsList.Count && rowsPrinted < maxRows)
-                    {
-                        object item = dataAsList[_currentPrintPage];
-
-                        Color rowBackColor = isAlternateRow ? Color.FromArgb(250, 250, 250) : Color.White;
-                        Color rowForeColor = Color.Black;
-
-                        if (_reportType == ReportType.InventoryStock)
-                        {
-                            var stockQtyProp = properties.FirstOrDefault(p => p.Name == "StockQuantity");
-                            var reorderLevelProp = properties.FirstOrDefault(p => p.Name == "ReorderLevel");
-
-                            if (stockQtyProp != null && reorderLevelProp != null)
-                            {
-                                int stockQuantity = Convert.ToInt32(stockQtyProp.GetValue(item, null) ?? 0);
-                                int reorderLevel = Convert.ToInt32(reorderLevelProp.GetValue(item, null) ?? 0);
-
-                                if (stockQuantity == 0)
-                                {
-                                    rowBackColor = Color.FromArgb(255, 200, 200);
-                                    rowForeColor = Color.DarkRed;
-                                }
-                                else if (stockQuantity <= reorderLevel)
-                                {
-                                    rowBackColor = Color.FromArgb(255, 255, 192);
-                                    rowForeColor = Color.DarkGoldenrod;
-                                }
-                            }
-                        }
-
-                        using (SolidBrush rowBrush = new SolidBrush(rowBackColor))
-                        using (SolidBrush textBrush = new SolidBrush(rowForeColor))
-                        {
-                            graphics.FillRectangle(rowBrush, margin, yPos, pageWidth, rowHeight);
-
-                            float currentX = margin + 5;
-
-                            foreach (var (propName, displayName, width, formatType) in columnConfig)
-                            {
-                                object value = properties.FirstOrDefault(p => p.Name == propName)?.GetValue(item, null) ?? string.Empty;
-                                string cellText = FormatCellValue(value, formatType);
-
-                                RectangleF drawRect = new RectangleF(currentX, yPos, width - 10, rowHeight);
-                                graphics.DrawString(cellText, dataFont, textBrush, drawRect, format);
-
-                                currentX += width;
-                            }
-                        }
-
-                        graphics.DrawLine(Pens.LightGray, margin, yPos + rowHeight, e.MarginBounds.Right, yPos + rowHeight);
-
-                        yPos += rowHeight;
-                        _currentPrintPage++;
-                        rowsPrinted++;
-                        isAlternateRow = !isAlternateRow;
+                        case SalesReportItemModel sale:
+                            writer.Write($"{sale.SaleDate:d} • {sale.ProductName} ({sale.VariantDetails}) / {sale.UnitOfMeasure} • Profit {sale.GrossProfit:C2}");
+                            writer.Write(sale.Quantity.ToString());
+                            writer.Write(sale.Revenue.ToString("C2"));
+                            break;
+                        case InventoryStockReportModel stock:
+                            writer.Write($"{stock.SKU} • {stock.ProductName} ({stock.VariantDetails}) / {stock.UnitOfMeasure} • {stock.Status}");
+                            writer.Write(stock.StockQuantity.ToString());
+                            writer.Write(stock.ReorderLevel.ToString());
+                            break;
+                        case InventoryMovementReportModel movement:
+                            writer.Write($"{movement.ChangeDate:d} • {movement.SKU} • {movement.ProductName} / {movement.UnitOfMeasure} • {movement.Reason}");
+                            writer.Write(movement.QuantityChange.ToString());
+                            writer.Write(movement.TransactionReferenceID?.ToString() ?? "-");
+                            break;
                     }
                 }
-            }
-
-            float tableHeight = yPos - tableStartY;
-            graphics.DrawRectangle(Pens.Black, margin, tableStartY, pageWidth, tableHeight);
-
-            if (_currentPrintPage < dataList.Count())
-            {
-                e.HasMorePages = true;
-                DrawPageFooter(graphics, e, _currentPageNumber);
-                _currentPageNumber++;
-            }
-            else
-            {
-                e.HasMorePages = false;
-                DrawPageFooter(graphics, e, _currentPageNumber);
-            }
-        }
-
-        private string FormatCellValue(object value, string formatType)
-        {
-            if (value == null) return string.Empty;
-
-            return formatType switch
-            {
-                "currency" when value is decimal dec => dec.ToString("C2"),
-                "number" when value is int num => num.ToString("N0"),
-                "date" when value is DateTime date => date.ToString("MMM dd, yyyy"),
-                "text" => value.ToString() ?? string.Empty,
-                _ => value.ToString() ?? string.Empty
-            };
-        }
-
-        private void DrawPageFooter(Graphics graphics, PrintPageEventArgs e, int pageNumber)
-        {
-            using (Font footerFont = new Font("Arial", 8))
-            using (SolidBrush footerBrush = new SolidBrush(Color.Gray))
-            {
-                float footerY = e.MarginBounds.Bottom + 20;
-
-                string confidentialText = "CONFIDENTIAL - For Internal Use Only";
-                graphics.DrawString(confidentialText, footerFont, footerBrush, e.MarginBounds.Left, footerY);
-
-                string pageText = $"Page {pageNumber}";
-                SizeF pageSize = graphics.MeasureString(pageText, footerFont);
-                float pageX = e.MarginBounds.Left + (e.MarginBounds.Width - pageSize.Width) / 2;
-                graphics.DrawString(pageText, footerFont, footerBrush, pageX, footerY);
-
-                string dateText = DateTime.Now.ToString("MM/dd/yyyy");
-                SizeF dateSize = graphics.MeasureString(dateText, footerFont);
-                float dateX = e.MarginBounds.Right - dateSize.Width;
-                graphics.DrawString(dateText, footerFont, footerBrush, dateX, footerY);
-            }
-        }
-
-        private async void btnPrintReport_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                if (dgvReport.DataSource == null)
-                {
-                    throw new InvalidOperationException("Please generate a report first before attempting to print.");
-                }
-
-                _currentPrintPage = 0;
-                _currentPageNumber = 1;
-                reportPreviewDialog.ShowDialog();
-            }
-            catch (InvalidOperationException ioex)
-            {
-                await LoggerUtil.Instance.LogExceptionAsync(ioex, ioex.Message);
-                MessageBox.Show(ioex.Message, "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-            catch (Exception ex)
-            {
-                await LoggerUtil.Instance.LogExceptionAsync(ex, "Critical error during printing of reports.");
-                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            });
         }
 
         private async void btnExportExcel_Click(object sender, EventArgs e)
@@ -903,7 +553,7 @@ namespace SalesManager.UI
                 return;
             }
 
-            if (_reportType.Equals(ReportType.InventoryStock))
+            if (_currentReportList is List<InventoryStockReportModel>)
             {
                 DataGridViewRow row = dgvReport.Rows[e.RowIndex];
 

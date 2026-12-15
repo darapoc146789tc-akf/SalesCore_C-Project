@@ -9,6 +9,7 @@ CREATE TABLE SalesReturns (
         CONSTRAINT CK_SalesReturns_RefundMethod CHECK (RefundMethod IN ('Cash', 'Card', 'GCash', 'Bank Transfer')),
     Reason NVARCHAR(200) NOT NULL,
     Notes NVARCHAR(500) NULL,
+    IsVoid BIT NOT NULL DEFAULT 0,
 
     FOREIGN KEY (SaleID) REFERENCES Sales(SaleID),
     FOREIGN KEY (ProcessedByUserID) REFERENCES Users(UserID)

@@ -22,17 +22,24 @@ namespace SalesManager.UI
             _pressedButtonBackColor = Color.FromArgb(0, 77, 138);
             _currentUser = SessionUtil.Instance.CurrentUser;
 
+            Text = $"SalesCore | {_currentUser.Role}";
             lblRole.Text = _currentUser.Role;
             lblUsername.Text = _currentUser.FullName;
 
             titleBar.CloseClicked += TitleBar_CloseClicked;
 
             InitializeDrawerButtons();
+            Workspace.Drawer(drawerPanel, panel1, _currentUser.Role == Roles.Manager
+                ? new[] { btnSalesHistory, btnReturns, btnLogout }
+                : drawerButtons.OrderBy(b => b.Top).ToArray());
         }
 
         private void AdminDashboard_Load(object sender, EventArgs e)
         {
-            LoadDashboardScreen();
+            if (_currentUser.Role == Roles.Manager)
+                btnSalesHistory_Click(btnSalesHistory, EventArgs.Empty);
+            else
+                LoadDashboardScreen();
         }
 
         private void InitializeDrawerButtons()
@@ -63,6 +70,7 @@ namespace SalesManager.UI
             contentPanel.Controls.Clear();
             contentPanel.Controls.Add(screen);
             screen.Dock = DockStyle.Fill;
+            Workspace.Fit(screen);
             screen.BringToFront();
         }
 

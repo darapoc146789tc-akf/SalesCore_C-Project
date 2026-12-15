@@ -124,7 +124,7 @@ namespace SalesManager.UI
                 txtUsername.Clear();
                 txtPassword.Clear();
 
-                if (validatedUser.Role.Equals("Admin"))
+                if (validatedUser.Role is Roles.Admin or Roles.Manager)
                 {
                     using (AdminNavigationForm adminNavigationForm = new AdminNavigationForm())
                     {

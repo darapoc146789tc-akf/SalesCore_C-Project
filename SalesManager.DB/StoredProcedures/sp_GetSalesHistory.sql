@@ -28,7 +28,8 @@ BEGIN
         ISNULL((SELECT SUM(SI.Quantity) FROM SalesItems SI WHERE SI.SaleID = S.SaleID), 0) AS ItemCount,
         ISNULL(RF.RefundedAmount, 0.00) AS RefundedAmount,
         CASE
-            WHEN ISNULL(RF.RefundedAmount, 0.00) >= S.TotalAmount THEN 'Refunded'
+            WHEN RF.IsVoid = 1 THEN 'Voided'
+            WHEN RF.RefundedAmount >= S.TotalAmount THEN 'Refunded'
             WHEN ISNULL(RF.RefundedAmount, 0.00) > 0.00 THEN 'Partially Refunded'
             ELSE 'Completed'
         END AS Status
@@ -40,7 +41,7 @@ BEGIN
         Customers C ON S.CustomerID = C.CustomerID
     OUTER APPLY
     (
-        SELECT SUM(R.RefundAmount) AS RefundedAmount
+        SELECT SUM(R.RefundAmount) AS RefundedAmount, MAX(CAST(R.IsVoid AS INT)) AS IsVoid
         FROM SalesReturns R
         WHERE R.SaleID = S.SaleID
     ) RF

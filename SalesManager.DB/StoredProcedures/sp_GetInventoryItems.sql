@@ -11,6 +11,7 @@ BEGIN
         S.SupplierName AS Supplier,
         PV.VariantID,
         PV.SKU,
+        PV.UnitOfMeasure,
         PV.Size,
         PV.Color,
         PV.StockQuantity,

@@ -178,6 +178,7 @@ namespace SalesManager.UI
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
 
+                CrystalReportLauncher.Open(saleID);
                 await LoadOrders();
             }
             catch (InvalidOperationException ioex)

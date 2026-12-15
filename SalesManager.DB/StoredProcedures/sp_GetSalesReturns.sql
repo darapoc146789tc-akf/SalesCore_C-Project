@@ -23,7 +23,7 @@ BEGIN
         LTRIM(RTRIM(U.FirstName + ' ' + U.LastName)) AS ProcessedBy,
         R.RefundAmount,
         R.RefundMethod,
-        R.Reason,
+        CASE WHEN R.IsVoid = 1 THEN N'VOID: ' ELSE N'' END + R.Reason AS Reason,
         ISNULL((SELECT SUM(RI.Quantity) FROM SalesReturnItems RI WHERE RI.ReturnID = R.ReturnID), 0) AS ItemCount
     FROM
         SalesReturns R
@@ -36,11 +36,12 @@ BEGIN
     WHERE
         (@StartDate IS NULL OR R.ReturnDate >= @StartDate)
         AND (@AdjustedEndDate IS NULL OR R.ReturnDate < @AdjustedEndDate)
-        AND (@ProcessedByUserID IS NULL OR R.ProcessedByUserID = @ProcessedByUserID)
+        AND (@ProcessedByUserID IS NULL OR S.ProcessedByUserID = @ProcessedByUserID)
         AND
         (
             @SearchTerm IS NULL
             OR LTRIM(RTRIM(@SearchTerm)) = ''
+            OR CONCAT('RET-', FORMAT(R.ReturnID, '000000')) LIKE '%' + LTRIM(RTRIM(@SearchTerm)) + '%'
             OR CAST(R.ReturnID AS VARCHAR(20)) LIKE '%' + LTRIM(RTRIM(@SearchTerm)) + '%'
             OR CAST(R.SaleID AS VARCHAR(20)) LIKE '%' + LTRIM(RTRIM(@SearchTerm)) + '%'
             OR ('INV-' + RIGHT('000000' + CAST(R.SaleID AS VARCHAR(10)), 6)) LIKE '%' + LTRIM(RTRIM(@SearchTerm)) + '%'

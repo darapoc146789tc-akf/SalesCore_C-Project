@@ -8,6 +8,7 @@ namespace SalesManager.Model.Sale
 
     public class SalesReturnRequestModel
     {
+        public bool IsVoid { get; set; }
         public int SaleID { get; set; }
         public int ProcessedByUserID { get; set; }
         public required string RefundMethod { get; set; }

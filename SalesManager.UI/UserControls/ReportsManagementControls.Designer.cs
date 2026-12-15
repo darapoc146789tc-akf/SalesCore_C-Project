@@ -28,7 +28,6 @@
         /// </summary>
         private void InitializeComponent()
         {
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ReportsManagementControls));
             panel2 = new Panel();
             lblLeftSubKPI = new Label();
             label7 = new Label();
@@ -58,8 +57,6 @@
             cmbReportType = new ComboBox();
             label6 = new Label();
             label11 = new Label();
-            reportDocument = new System.Drawing.Printing.PrintDocument();
-            reportPreviewDialog = new PrintPreviewDialog();
             btnResetFilters = new Button();
             panel2.SuspendLayout();
             panel1.SuspendLayout();
@@ -247,7 +244,7 @@
             btnPrintReport.Name = "btnPrintReport";
             btnPrintReport.Size = new Size(208, 48);
             btnPrintReport.TabIndex = 29;
-            btnPrintReport.Text = "Print Report";
+            btnPrintReport.Text = "Crystal Report";
             btnPrintReport.UseVisualStyleBackColor = false;
             btnPrintReport.Click += btnPrintReport_Click;
             // 
@@ -396,20 +393,6 @@
             label11.TabIndex = 57;
             label11.Text = "Report Type:";
             // 
-            // reportDocument
-            // 
-            reportDocument.PrintPage += reportDocument_PrintPage;
-            // 
-            // reportPreviewDialog
-            // 
-            reportPreviewDialog.AutoScrollMargin = new Size(0, 0);
-            reportPreviewDialog.AutoScrollMinSize = new Size(0, 0);
-            reportPreviewDialog.ClientSize = new Size(400, 300);
-            reportPreviewDialog.Enabled = true;
-            reportPreviewDialog.Icon = (Icon)resources.GetObject("reportPreviewDialog.Icon");
-            reportPreviewDialog.Name = "reportPreviewDialog";
-            reportPreviewDialog.Visible = false;
-            // 
             // btnResetFilters
             // 
             btnResetFilters.BackColor = Color.White;
@@ -494,8 +477,6 @@
         private ComboBox cmbReportType;
         private Label label6;
         private Label label11;
-        private System.Drawing.Printing.PrintDocument reportDocument;
-        private PrintPreviewDialog reportPreviewDialog;
         private Button btnResetFilters;
     }
 }

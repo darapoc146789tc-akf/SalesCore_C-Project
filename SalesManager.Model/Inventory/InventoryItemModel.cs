@@ -8,6 +8,8 @@
         public required string Category { get; set; }
         public required string Supplier { get; set; }
         public required string SKU { get; set; }
+        [System.ComponentModel.DisplayName("Unit")]
+        public string UnitOfMeasure { get; set; } = "Piece";
         public required string Size { get; set; }
         public required string Color { get; set; }
         public int StockQuantity { get; set; }

@@ -10,16 +10,16 @@
 
 | Area | What it does |
 | :--- | :--- |
-| **Login and roles** | Users log in as either an Admin or a Cashier, and each role only sees what it needs. |
+| **Login and roles** | Admin, Cashier and Manager have separate permissions. Managers open directly in Sales History with access to Returns. |
 | **Dashboards** | Admins get an overview of the store. Cashiers get a simple screen for making sales. |
-| **Products** | Add, edit and remove products. Search by name, category, SKU or supplier. Comes with 100 sample products. |
+| **Products** | Set the selling unit on each variant: Piece, Box or Pack. A quantity of 1 sells one whole unit at the variant price and deducts one from stock. Existing variants default to Piece. Use a new SKU to change units after stock or orders have been recorded. |
 | **Inventory** | Track how many items are in stock. Low-stock alerts warn staff when apparel is running out. |
 | **Customers** | Add, edit, search and remove customers. The protected Walk-In Customer stays as the POS default. |
 | **Sales** | Cashiers pick a customer, ring up items, choose a payment method (Cash, Card, GCash or Bank Transfer), and pay the total including the configured sales tax (12% VAT by default). Payment amount and change are saved with the sale. |
 | **Sales orders** | Create a pending order for a customer, review its items, then complete it into a paid sale or cancel it. Pending orders do not touch stock until they are completed. |
 | **Sales history and invoices** | Search every sale by invoice number, customer, cashier or date. Open a printable invoice with line items, discounts, VAT, payment method, amount paid, change and any refunds. |
-| **Returns and refunds** | Return part or all of a sale, choose the refund method and enter a reason. Returned stock goes back into inventory, and the refund is limited to the quantity and amount that is still returnable. |
-| **Reports** | Inventory and sales reports built from the saved data. Sales reports include tax, customer, payment and refund information. Any sale can also be opened as an SAP Crystal Report from the POS screen (right after a sale) or from Sales History (companion viewer in `SalesManager.CrystalViewer`; needs the SAP Crystal runtime on the PC). |
+| **Voids and refunds** | In Sales History, a Manager or Admin can refund selected quantities or void an entire sale that has no prior returns. A void uses the original payment method, restores stock, preserves the invoice and excludes it from sales totals. Both actions require a reason. |
+| **Reports** | Print invoices, refund and void receipts, sales summaries and inventory reports from SAP Crystal Reports. The Reports screen also exports CSV. |
 
 ---
 
@@ -57,9 +57,9 @@
 | :---: | :---: |
 | ![Sales Invoice](docs/screenshots/sales-invoice.png) | ![Returns and Refunds](docs/screenshots/sales-returns.png) |
 
-| Crystal Report (SAP) | Sales History |
+| Crystal refund receipt | Manager · Sales History |
 | :---: | :---: |
-| ![Crystal Report with cashier, items, discount, VAT, payment and change](docs/screenshots/crystal-sale-report.png) | ![Sales History with Crystal Report button](docs/screenshots/sales-history-crystal.png) |
+| ![Crystal refund receipt](docs/screenshots/crystal-refund.png) | ![Manager actions](docs/screenshots/sales-history-crystal.png) |
 
 ### Cashier
 
@@ -81,10 +81,10 @@ The code is split into four layers, so each part has one job:
 A few things worth knowing:
 
 * **Passwords are hashed** with BCrypt, so they are never stored as plain text.
-* **Roles are enforced in the code, not just the screens.** Only Admins can manage products, adjust inventory and see store-wide sales. Only Cashiers can make sales, and they can only see their own. Stock can never go below zero.
+* **Roles are enforced in code.** Admins maintain products and inventory. Managers and Admins can review all invoices and reverse transactions. Cashiers can edit an unpaid cart, finalize POS sales and reprint their own transactions.
 * **Sales are all-or-nothing.** If updating the stock fails, the sale is cancelled too.
 * **Reports come from stored procedures** in the database.
-* **Crystal Reports run in a companion viewer.** SAP Crystal Reports only supports .NET Framework, so the **Crystal Report** buttons on POS and Sales History launch `SalesManager.CrystalViewer` (a small .NET Framework 4.8 x64 app) with the sale ID and your user ID/role; the viewer re-checks ownership (cashiers only open their own sales) and renders `Reports/SalesCore_SalesReport.rpt` with the cashier, customer, line items, discounts, VAT, totals, payment method, amount paid and change. It needs the SAP Crystal runtime (64-bit) installed on the PC; if the viewer files are missing, the button shows a warning and the rest of the app is unaffected.
+* **Crystal Reports run in a companion viewer.** Finalizing a sale or processing a reversal opens the saved transaction in `SalesManager.CrystalViewer` (.NET Framework 4.8 x64). Use its toolbar to print or export. To reprint, select **Invoice · Crystal** in Sales History or **Receipt · Crystal** in Returns. The viewer checks the supplied user ID against the database role and original sale owner.
 * **Tax is configurable and calculated twice.** The UI shows the tax on the POS summary and receipt, and `sp_ProcessSaleTransaction` recalculates it on the server before saving, so a stale or tampered client total is rejected.
 * **Orders, sales, returns and stock move together.** `sp_CreateSalesOrder`, `sp_CompleteSalesOrder`, `sp_ProcessSaleReturn` and `sp_ProcessSaleTransaction` run in transactions. Completing an order or saving a sale reduces stock; a return adds the stock back and records the refund amount and method.
 * **Returns cannot exceed what is left.** `sp_ProcessSaleReturn` checks the original sale line, the quantity already returned and the refund total, so the same item cannot be refunded twice.
@@ -146,7 +146,7 @@ This project was designed and built from scratch by the four members below. No o
     * `SqlExpress` uses `.\SQLEXPRESS`.
 
     To switch, see [Using SSMS or SQL Server Express](#using-ssms-or-sql-server-express).
-5.  **Run the app:** Set `SalesManager.UI` as the startup project and press F5.
+5.  **Build the viewer and run the app:** Run `dotnet build SalesManager.CrystalViewer -c Release` after installing the 64-bit SAP runtime. Set `SalesManager.UI` as the startup project and press F5.
 
 ### Creating the database from the command line
 
@@ -235,5 +235,6 @@ The same tests run automatically on GitHub for every push and pull request (see 
 | Role | Username | Password |
 | :--- | :--- | :--- |
 | **Admin** | `admin` | `admin123` |
+| **Manager** | `manager` | `manager123` |
 | **Cashier** | `dongie` | `cashier123` |
 | **Cashier** | `rhenamae` | `cashier123` |

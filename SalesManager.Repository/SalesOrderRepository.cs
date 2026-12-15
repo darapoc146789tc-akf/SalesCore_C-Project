@@ -109,6 +109,7 @@ namespace SalesManager.Repository
                     VariantID = reader.GetInt32(reader.GetOrdinal("VariantID")),
                     ProductName = reader.GetString(reader.GetOrdinal("ProductName")),
                     SKU = reader.GetString(reader.GetOrdinal("SKU")),
+                    UnitOfMeasure = reader.GetString(reader.GetOrdinal("UnitOfMeasure")),
                     VariantDetails = reader.GetString(reader.GetOrdinal("VariantDetails")),
                     Quantity = reader.GetInt32(reader.GetOrdinal("Quantity")),
                     UnitPrice = reader.GetDecimal(reader.GetOrdinal("UnitPrice")),

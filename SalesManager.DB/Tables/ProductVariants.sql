@@ -9,6 +9,8 @@
     StockQuantity INT NOT NULL DEFAULT 0 CONSTRAINT CK_ProductVariants_StockQuantity CHECK (StockQuantity >= 0),
     ReorderLevel INT NOT NULL DEFAULT 5,
     Status VARCHAR(20) NOT NULL CHECK (Status IN ('Active', 'Discontinued')) DEFAULT 'Active',
+    UnitOfMeasure VARCHAR(10) NOT NULL DEFAULT 'Piece'
+        CONSTRAINT CK_ProductVariants_Unit CHECK (UnitOfMeasure IN ('Piece', 'Box', 'Pack')),
 
     FOREIGN KEY (ProductID) REFERENCES Products(ProductID)
 );

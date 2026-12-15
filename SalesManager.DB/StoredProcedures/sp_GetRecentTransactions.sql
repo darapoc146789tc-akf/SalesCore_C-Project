@@ -17,7 +17,8 @@ BEGIN
     LEFT JOIN
         Customers C ON S.CustomerID = C.CustomerID
     WHERE
-        (@ProcessedByUserID IS NULL OR S.ProcessedByUserID = @ProcessedByUserID)
+        NOT EXISTS (SELECT 1 FROM SalesReturns R WHERE R.SaleID = S.SaleID AND R.IsVoid = 1)
+        AND (@ProcessedByUserID IS NULL OR S.ProcessedByUserID = @ProcessedByUserID)
         AND CAST(S.SaleDate AS DATE) = CAST(GETDATE() AS DATE)
     ORDER BY
         S.SaleDate DESC;

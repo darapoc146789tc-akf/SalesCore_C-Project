@@ -9,7 +9,11 @@ namespace SalesManager.UI
     // shared by Sales History and the Point of Sale screen.
     internal static class CrystalReportLauncher
     {
-        internal static void Open(int saleId)
+        internal static void Open(int saleId) => Launch($"--sale-id={saleId}");
+        internal static void OpenRefund(int returnId) => Launch($"--return-id={returnId}");
+        internal static void OpenSummary(Action<BinaryWriter> write) => Launch("--summary", write);
+
+        private static void Launch(string argument, Action<BinaryWriter>? write = null)
         {
             try
             {
@@ -31,15 +35,20 @@ namespace SalesManager.UI
                     // Must be false so the connection-string environment
                     // variable below is actually passed to the viewer.
                     UseShellExecute = false,
-                    WorkingDirectory = AppContext.BaseDirectory
+                    WorkingDirectory = AppContext.BaseDirectory,
+                    RedirectStandardInput = write != null
                 };
-                startInfo.ArgumentList.Add($"--sale-id={saleId}");
+                startInfo.ArgumentList.Add(argument);
                 startInfo.ArgumentList.Add($"--user-id={user.UserID}");
-                startInfo.ArgumentList.Add($"--role={user.Role}");
                 startInfo.Environment[ConfigurationUtil.CONNECTION_STRING_ENVIRONMENT_VARIABLE] =
                     ConfigurationUtil.GetConnectionString();
 
-                Process.Start(startInfo);
+                using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Could not open Crystal Reports.");
+                if (write != null)
+                {
+                    using var writer = new BinaryWriter(process.StandardInput.BaseStream);
+                    write(writer);
+                }
             }
             catch (Exception ex)
             {

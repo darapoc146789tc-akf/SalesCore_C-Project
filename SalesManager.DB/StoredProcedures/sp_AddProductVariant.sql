@@ -8,7 +8,8 @@ CREATE PROCEDURE sp_AddProductVariant
     @InitialStock INT,
     @ReorderLevel INT,
     @Status VARCHAR(20) = 'Active',
-    @ProcessedByUserID INT
+    @ProcessedByUserID INT,
+    @UnitOfMeasure VARCHAR(10) = 'Piece'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -37,8 +38,8 @@ BEGIN
             RAISERROR('Selling Price cannot be less than Cost Price . Selling at a loss is not permitted.', 16, 1);
         END
         
-        INSERT INTO ProductVariants (ProductID, SKU, Size, Color, CostPrice, SellingPrice, StockQuantity, ReorderLevel, Status)
-        VALUES (@ProductID, @SKU, @Size, @Color, @CostPrice, @SellingPrice, @InitialStock, @ReorderLevel, @Status);
+        INSERT INTO ProductVariants (ProductID, SKU, Size, Color, UnitOfMeasure, CostPrice, SellingPrice, StockQuantity, ReorderLevel, Status)
+        VALUES (@ProductID, @SKU, @Size, @Color, @UnitOfMeasure, @CostPrice, @SellingPrice, @InitialStock, @ReorderLevel, @Status);
 
         SET @NewVariantID = SCOPE_IDENTITY();
 

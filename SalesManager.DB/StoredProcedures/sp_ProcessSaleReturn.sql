@@ -4,7 +4,8 @@ CREATE PROCEDURE sp_ProcessSaleReturn
     @ProcessedByUserID INT,
     @RefundMethod VARCHAR(20),
     @Reason NVARCHAR(200),
-    @ReturnItems udt_SaleReturnItemType READONLY
+    @ReturnItems udt_SaleReturnItemType READONLY,
+    @IsVoid BIT = 0
 )
 AS
 BEGIN
@@ -47,15 +48,24 @@ BEGIN
         RETURN;
     END
 
-    IF NOT EXISTS (SELECT 1 FROM Users WHERE UserID = @ProcessedByUserID)
+    IF NOT EXISTS (SELECT 1 FROM Users WHERE UserID = @ProcessedByUserID AND Role IN ('Admin', 'Manager'))
     BEGIN
-        RAISERROR('Return failed: User does not exist.', 16, 1);
+        RAISERROR('Return failed: An administrator or manager is required.', 16, 1);
         RETURN;
     END
 
     BEGIN TRANSACTION;
 
     BEGIN TRY
+        -- Serialize competing refunds and voids before reading returned quantities.
+        DECLARE @OriginalMethod VARCHAR(20);
+        SELECT @OriginalMethod = PaymentMethod FROM Sales WITH (UPDLOCK, HOLDLOCK) WHERE SaleID = @SaleID;
+        IF @IsVoid = 1 AND (@OriginalMethod <> @RefundMethod
+            OR EXISTS (SELECT 1 FROM SalesReturns WHERE SaleID = @SaleID)
+            OR EXISTS (SELECT SaleItemID, Quantity FROM SalesItems WHERE SaleID = @SaleID
+                       EXCEPT SELECT SaleItemID, Quantity FROM @ReturnItems))
+            RAISERROR('Only an untouched, complete sale can be voided using its original payment method.', 16, 1);
+
         DECLARE @Returnable TABLE
         (
             SaleItemID INT PRIMARY KEY,
@@ -108,8 +118,8 @@ BEGIN
         DECLARE @RefundTax DECIMAL(10, 2) = ROUND(@NetRefund * @TaxRate, 2);
         DECLARE @RefundAmount DECIMAL(10, 2) = @NetRefund + @RefundTax;
 
-        INSERT INTO SalesReturns (SaleID, ProcessedByUserID, RefundAmount, RefundMethod, Reason)
-        VALUES (@SaleID, @ProcessedByUserID, @RefundAmount, @RefundMethod, LTRIM(RTRIM(@Reason)));
+        INSERT INTO SalesReturns (SaleID, ProcessedByUserID, RefundAmount, RefundMethod, Reason, IsVoid)
+        VALUES (@SaleID, @ProcessedByUserID, @RefundAmount, @RefundMethod, LTRIM(RTRIM(@Reason)), @IsVoid);
 
         DECLARE @ReturnID INT = SCOPE_IDENTITY();
 
@@ -139,7 +149,7 @@ BEGIN
             'Sale Return',
             @ProcessedByUserID,
             @ReturnID,
-            'Customer return for sale ' + CAST(@SaleID AS VARCHAR(20)) + '.'
+            CASE WHEN @IsVoid = 1 THEN 'Void of sale ' ELSE 'Customer return for sale ' END + CAST(@SaleID AS VARCHAR(20)) + '.'
         FROM
             @ReturnItems RQ
         INNER JOIN

@@ -195,7 +195,11 @@ namespace SalesManager.Controller.Tests
             (int userId, int categoryId, _) = await SeedLookupsAsync();
             int productId = await _db.AddProductAsync("Classic Tee", categoryId);
 
-            await Repository().AddProductVariantAsync(Variant(productId, stock: 8), userId);
+            var box = Variant(productId, stock: 8);
+            box.UnitOfMeasure = "Box";
+            await Repository().AddProductVariantAsync(box, userId);
+            Assert.Equal("Box", Assert.Single(await Repository().GetSaleableProductsAsync()).UnitOfMeasure);
+            Assert.Equal("Box", Assert.Single(await new InventoryRepository(_db.ConnectionString).GetAllAsync()).UnitOfMeasure);
 
             int variantId = await _db.ScalarAsync<int>("SELECT VariantID FROM ProductVariants WHERE SKU = 'TEE-1'");
             Assert.Equal(8, await _db.StockAsync(variantId));

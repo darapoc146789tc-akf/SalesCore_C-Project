@@ -5,6 +5,7 @@ BEGIN
 
     SELECT
         PV.SKU,
+        PV.UnitOfMeasure,
         P.ProductName,
         CAT.CategoryName,
         PV.Size + ', ' + PV.Color AS VariantDetails,

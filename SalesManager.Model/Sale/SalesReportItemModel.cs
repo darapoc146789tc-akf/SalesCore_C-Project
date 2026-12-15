@@ -13,6 +13,8 @@
         public string VariantDetails { get; set; } = string.Empty;
         public string Category { get; set; } = string.Empty;
         public string SKU { get; set; } = string.Empty;
+        [System.ComponentModel.DisplayName("Unit")]
+        public string UnitOfMeasure { get; set; } = "Piece";
         public int Quantity { get; set; }
         public decimal UnitPrice { get; set; }
         public decimal Discount { get; set; }

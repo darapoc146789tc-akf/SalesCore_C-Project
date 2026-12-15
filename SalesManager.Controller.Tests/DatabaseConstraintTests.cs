@@ -20,7 +20,8 @@ namespace SalesManager.Controller.Tests
             await _db.SeedUserAsync("Admin", "admin1");
             await _db.SeedUserAsync("Cashier", "cashier1");
 
-            Assert.Equal(2, await _db.CountAsync("Users"));
+            await _db.SeedUserAsync("Manager", "manager1");
+            Assert.Equal(3, await _db.CountAsync("Users"));
         }
 
         [ScratchDbFact]
@@ -28,7 +29,7 @@ namespace SalesManager.Controller.Tests
         {
             await _db.ResetAsync();
 
-            SqlException ex = await Assert.ThrowsAsync<SqlException>(() => _db.SeedUserAsync("Manager", "manager1"));
+            SqlException ex = await Assert.ThrowsAsync<SqlException>(() => _db.SeedUserAsync("Unknown", "other"));
 
             Assert.Contains("CK_Users_Role", ex.Message);
             Assert.Equal(0, await _db.CountAsync("Users"));

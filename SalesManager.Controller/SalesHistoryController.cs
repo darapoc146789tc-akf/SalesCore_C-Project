@@ -26,7 +26,7 @@ namespace SalesManager.Controller
         {
             UserModel user = SessionUtil.Instance.RequireLogin();
             ValidateDateRange(startDate, endDate);
-            int? processedByUserID = user.Role == Roles.Admin ? null : user.UserID;
+            int? processedByUserID = Roles.CanReverseSales(user.Role) ? null : user.UserID;
 
             return await _salesHistoryRepository.GetHistoryAsync(startDate, endDate, searchTerm, processedByUserID);
         }
@@ -49,7 +49,7 @@ namespace SalesManager.Controller
         {
             UserModel user = SessionUtil.Instance.RequireLogin();
             ValidateDateRange(startDate, endDate);
-            int? processedByUserID = user.Role == Roles.Admin ? null : user.UserID;
+            int? processedByUserID = Roles.CanReverseSales(user.Role) ? null : user.UserID;
 
             return await _salesHistoryRepository.GetReturnsAsync(startDate, endDate, searchTerm, processedByUserID);
         }
@@ -68,9 +68,9 @@ namespace SalesManager.Controller
         }
 
         public async Task<SalesReturnResultModel> ProcessReturnAsync(
-            int saleID, string refundMethod, string reason, List<SalesReturnRequestItemModel> items)
+            int saleID, string refundMethod, string reason, List<SalesReturnRequestItemModel> items, bool isVoid = false)
         {
-            UserModel user = SessionUtil.Instance.RequireRole(Roles.Admin, Roles.Cashier);
+            UserModel user = SessionUtil.Instance.RequireRole(Roles.Admin, Roles.Manager);
 
             if (saleID <= 0)
             {
@@ -106,6 +106,7 @@ namespace SalesManager.Controller
 
             SalesReturnRequestModel request = new SalesReturnRequestModel
             {
+                IsVoid = isVoid,
                 SaleID = saleID,
                 ProcessedByUserID = user.UserID,
                 RefundMethod = refundMethod,
@@ -123,12 +124,12 @@ namespace SalesManager.Controller
             }
         }
 
-        // Admins may work with any sale; cashiers only with sales they processed themselves.
+        // Managers and admins may work with any sale; cashiers only with sales they processed themselves.
         // The history/returns lists already filter by owner, but a guessed SaleID must not
         // bypass that filter, so details, return items and returns enforce it here too.
         private async Task EnsureOwnsSaleAsync(UserModel user, int saleID)
         {
-            if (user.Role == Roles.Admin)
+            if (Roles.CanReverseSales(user.Role))
             {
                 return;
             }
@@ -142,7 +143,7 @@ namespace SalesManager.Controller
 
         private async Task EnsureOwnsReturnAsync(UserModel user, int returnID)
         {
-            if (user.Role == Roles.Admin)
+            if (Roles.CanReverseSales(user.Role))
             {
                 return;
             }

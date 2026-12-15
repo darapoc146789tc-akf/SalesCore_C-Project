@@ -70,6 +70,7 @@ namespace SalesManager.Controller
                     VariantID = product.VariantID,
                     ProductName = product.ProductName,
                     SKU = product.SKU,
+                    UnitOfMeasure = product.UnitOfMeasure,
                     Size = product.Size,
                     Color = product.Color,
                     CurrentStock = product.StockQuantity,

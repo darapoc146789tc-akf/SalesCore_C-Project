@@ -15,6 +15,7 @@ namespace SalesManager_Debug.UI
         private int _productID;
         private int _productVariantID;
 
+        private readonly ComboBox cmbUnit = new() { DropDownStyle = ComboBoxStyle.DropDownList };
         private bool _isEditMode = false;
 
         public ProductVariantDetailForm(int productID)
@@ -41,6 +42,22 @@ namespace SalesManager_Debug.UI
 
         private async void ProductVariantDetailForm_Load(object sender, EventArgs e)
         {
+            int gap = txtSKU.Left / 2;
+            int width = (ClientSize.Width - 6 * gap) / 3;
+            Label unitLabel = new() { Text = "Unit of measure", AutoSize = true, Font = label2.Font, ForeColor = label2.ForeColor };
+            cmbUnit.Font = cmbSize.Font;
+            cmbUnit.Items.AddRange(new[] { "Piece", "Box", "Pack" });
+            cmbUnit.SelectedIndex = 0;
+            Controls.AddRange(new Control[] { unitLabel, cmbUnit });
+            int left = txtSKU.Left;
+            foreach (var (label, input) in new[] { (label2, cmbSize), (label3, cmbColor), (unitLabel, cmbUnit) })
+            {
+                label.Left = input.Left = left;
+                input.Top = cmbSize.Top;
+                label.Top = label2.Top;
+                input.Width = width;
+                left += width + gap;
+            }
             cmbSize.DataSource = Enum.GetValues(typeof(ProductVariantModel.SizeOption));
             cmbColor.DataSource = Enum.GetValues(typeof(ProductVariantModel.ColorOption));
             cmbStatus.DataSource = Enum.GetValues(typeof(ProductVariantModel.StatusOption));
@@ -58,6 +75,7 @@ namespace SalesManager_Debug.UI
             {
                 ProductVariantModel productVariant = await _productController.GetProductVariantByIDAsync(productVariantID);
                 txtSKU.Text = productVariant.SKU;
+                cmbUnit.SelectedItem = productVariant.UnitOfMeasure;
                 cmbColor.Text = productVariant.Color;
                 cmbStatus.Text = productVariant.Status;
                 cmbSize.Text = productVariant.Size;
@@ -120,6 +138,7 @@ namespace SalesManager_Debug.UI
                 SKU = txtSKU.Text.Trim(),
                 Size = cmbSize.Text,
                 Color = cmbColor.Text,
+                UnitOfMeasure = cmbUnit.Text,
                 Status = cmbStatus.Text,
                 CostPrice = decimal.Parse(txtCostPrice.Text.Trim()),
                 SellingPrice = decimal.Parse(txtSellingPrice.Text.Trim()),
@@ -140,6 +159,7 @@ namespace SalesManager_Debug.UI
                 SKU = txtSKU.Text.Trim(),
                 Size = cmbSize.Text,
                 Color = cmbColor.Text,
+                UnitOfMeasure = cmbUnit.Text,
                 CostPrice = decimal.Parse(txtCostPrice.Text.Trim()),
                 SellingPrice = decimal.Parse(txtSellingPrice.Text.Trim()),
                 Status = cmbStatus.Text,

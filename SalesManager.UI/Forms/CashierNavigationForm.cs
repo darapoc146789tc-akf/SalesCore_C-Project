@@ -23,6 +23,7 @@ namespace SalesManager.UI
             _drawerButtons = new List<Button>();
             _currentUser = SessionUtil.Instance.CurrentUser;
 
+            Text = $"SalesCore | {_currentUser.Role}";
             lblUsername.Text = _currentUser.FullName;
             lblRole.Text = _currentUser.Role;
 
@@ -32,6 +33,7 @@ namespace SalesManager.UI
             WindowState = FormWindowState.Maximized;
 
             InitializeDrawerButtons();
+            Workspace.Drawer(drawerPanel, panel1, _drawerButtons.OrderBy(b => b.Top).ToArray());
         }
 
         private void CashierDashboard_Load(object sender, EventArgs e)
@@ -79,6 +81,7 @@ namespace SalesManager.UI
             contentPanel.Controls.Clear();
             contentPanel.Controls.Add(screen);
             screen.Dock = DockStyle.Fill;
+            Workspace.Fit(screen);
             screen.BringToFront();
         }
 

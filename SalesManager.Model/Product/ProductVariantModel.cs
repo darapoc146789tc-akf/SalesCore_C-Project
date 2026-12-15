@@ -5,6 +5,8 @@
         public int VariantID { get; set; }
         public int ProductID { get; set; }
         public required string SKU { get; set; }
+        [System.ComponentModel.DisplayName("Unit")]
+        public string UnitOfMeasure { get; set; } = "Piece";
         public required string Size { get; set; }
         public required string Color { get; set; }
         public decimal CostPrice { get; set; }

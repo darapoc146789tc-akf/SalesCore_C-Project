@@ -99,6 +99,7 @@ namespace SalesManager.Repository
                     VariantID = reader.GetInt32(reader.GetOrdinal("VariantID")),
                     ProductName = reader.GetString(reader.GetOrdinal("ProductName")),
                     SKU = reader.GetString(reader.GetOrdinal("SKU")),
+                    UnitOfMeasure = reader.GetString(reader.GetOrdinal("UnitOfMeasure")),
                     VariantDetails = reader.GetString(reader.GetOrdinal("VariantDetails")),
                     Quantity = reader.GetInt32(reader.GetOrdinal("Quantity")),
                     UnitPrice = reader.GetDecimal(reader.GetOrdinal("UnitPrice")),
@@ -169,6 +170,7 @@ namespace SalesManager.Repository
                     SaleItemID = reader.GetInt32(reader.GetOrdinal("SaleItemID")),
                     ProductName = reader.GetString(reader.GetOrdinal("ProductName")),
                     SKU = reader.GetString(reader.GetOrdinal("SKU")),
+                    UnitOfMeasure = reader.GetString(reader.GetOrdinal("UnitOfMeasure")),
                     VariantDetails = reader.GetString(reader.GetOrdinal("VariantDetails")),
                     Quantity = reader.GetInt32(reader.GetOrdinal("Quantity")),
                     UnitPrice = reader.GetDecimal(reader.GetOrdinal("UnitPrice")),
@@ -229,6 +231,7 @@ namespace SalesManager.Repository
             sqlCommand.Parameters.AddWithValue("@SaleID", request.SaleID);
             sqlCommand.Parameters.AddWithValue("@ProcessedByUserID", request.ProcessedByUserID);
             sqlCommand.Parameters.AddWithValue("@RefundMethod", request.RefundMethod);
+            sqlCommand.Parameters.AddWithValue("@IsVoid", request.IsVoid);
             sqlCommand.Parameters.AddWithValue("@Reason", request.Reason);
 
             SqlParameter tvpParam = sqlCommand.Parameters.AddWithValue("@ReturnItems", returnItems);

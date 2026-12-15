@@ -21,7 +21,8 @@ BEGIN
     FROM
         Sales S
     WHERE
-        (@StartDate IS NULL OR S.SaleDate >= @StartDate)
+        NOT EXISTS (SELECT 1 FROM SalesReturns R WHERE R.SaleID = S.SaleID AND R.IsVoid = 1)
+        AND (@StartDate IS NULL OR S.SaleDate >= @StartDate)
         AND (@AdjustedEndDate IS NULL OR S.SaleDate < @AdjustedEndDate)
         AND (@ProcessedByUserID IS NULL OR S.ProcessedByUserID = @ProcessedByUserID);
 
@@ -34,7 +35,8 @@ BEGIN
     JOIN
         Sales S ON S.SaleID = SI.SaleID
     WHERE
-        (@StartDate IS NULL OR S.SaleDate >= @StartDate)
+        NOT EXISTS (SELECT 1 FROM SalesReturns R WHERE R.SaleID = S.SaleID AND R.IsVoid = 1)
+        AND (@StartDate IS NULL OR S.SaleDate >= @StartDate)
         AND (@AdjustedEndDate IS NULL OR S.SaleDate < @AdjustedEndDate)
         AND (@ProcessedByUserID IS NULL OR S.ProcessedByUserID = @ProcessedByUserID);
 

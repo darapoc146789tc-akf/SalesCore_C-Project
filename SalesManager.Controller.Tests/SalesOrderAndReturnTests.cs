@@ -46,6 +46,27 @@ namespace SalesManager.Controller.Tests
             };
 
         [ScratchDbFact]
+        public async Task Manager_VoidRequiresEntireSaleAndRestoresStockOnce()
+        {
+            var (cashier, customer, variant) = await SeedAsync();
+            var orders = new SalesOrderRepository(_db.ConnectionString);
+            int id = await orders.CreateOrderAsync(Order(cashier, customer, variant, 2, 10m));
+            var (sale, total, _) = await orders.CompleteOrderAsync(id, cashier, 250m, "Card");
+            TestData.LoginAs("Manager", await _db.SeedUserAsync("Manager", "supervisor"));
+            var history = new SalesHistoryController(new SalesHistoryRepository(_db.ConnectionString));
+            var item = Assert.Single((await history.GetSaleDetailsAsync(sale))!.Items);
+            Task<SalesReturnResultModel> Void(int qty) => history.ProcessReturnAsync(sale, "Card", "Duplicate",
+                new() { new() { SaleItemID = item.SaleItemID, Quantity = qty } }, isVoid: true);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => Void(1));
+            Assert.Equal(total, (await Void(2)).RefundAmount);
+            await Assert.ThrowsAsync<InvalidOperationException>(() => Void(2));
+            Assert.Equal(10, await _db.StockAsync(variant));
+            Assert.Equal("Voided", Assert.Single(await history.GetHistoryAsync(DateTime.Today, DateTime.Today)).Status);
+            Assert.Empty(await new SalesRepository(_db.ConnectionString).GetSalesReportAsync(DateTime.Today, DateTime.Today));
+        }
+
+        [ScratchDbFact]
         public async Task Order_Create_StoresPendingOrderWithTax()
         {
             (int userId, int customerId, int variantId) = await SeedAsync();
@@ -129,7 +150,7 @@ namespace SalesManager.Controller.Tests
             SalesReturnResultModel result = await history.ProcessReturnAsync(new SalesReturnRequestModel
             {
                 SaleID = saleId,
-                ProcessedByUserID = userId,
+                ProcessedByUserID = await _db.SeedUserAsync("Manager", "manager"),
                 RefundMethod = "Cash",
                 Reason = "Wrong size",
                 Items = new List<SalesReturnRequestItemModel>
@@ -166,10 +187,10 @@ namespace SalesManager.Controller.Tests
             int saleItemId = await _db.ScalarAsync<int>(
                 "SELECT TOP 1 SaleItemID FROM SalesItems WHERE SaleID = @SaleId", ("@SaleId", saleId));
 
-            await Assert.ThrowsAsync<SqlException>(() => history.ProcessReturnAsync(new SalesReturnRequestModel
+            await Assert.ThrowsAsync<SqlException>(async () => await history.ProcessReturnAsync(new SalesReturnRequestModel
             {
                 SaleID = saleId,
-                ProcessedByUserID = userId,
+                ProcessedByUserID = await _db.SeedUserAsync("Manager", "manager"),
                 RefundMethod = "Cash",
                 Reason = "Damaged",
                 Items = new List<SalesReturnRequestItemModel>
@@ -197,7 +218,7 @@ namespace SalesManager.Controller.Tests
             await history.ProcessReturnAsync(new SalesReturnRequestModel
             {
                 SaleID = saleId,
-                ProcessedByUserID = userId,
+                ProcessedByUserID = await _db.SeedUserAsync("Manager", "manager"),
                 RefundMethod = "GCash",
                 Reason = "Changed mind",
                 Items = new List<SalesReturnRequestItemModel>
@@ -230,10 +251,10 @@ namespace SalesManager.Controller.Tests
             int saleItemId = await _db.ScalarAsync<int>(
                 "SELECT TOP 1 SaleItemID FROM SalesItems WHERE SaleID = @SaleId", ("@SaleId", saleId));
 
-            await Assert.ThrowsAsync<SqlException>(() => history.ProcessReturnAsync(new SalesReturnRequestModel
+            await Assert.ThrowsAsync<SqlException>(async () => await history.ProcessReturnAsync(new SalesReturnRequestModel
             {
                 SaleID = saleId,
-                ProcessedByUserID = userId,
+                ProcessedByUserID = await _db.SeedUserAsync("Manager", "manager"),
                 RefundMethod = "Cash",
                 Reason = "   ",
                 Items = new List<SalesReturnRequestItemModel>
@@ -263,7 +284,7 @@ namespace SalesManager.Controller.Tests
             SalesReturnResultModel ownerReturn = await history.ProcessReturnAsync(new SalesReturnRequestModel
             {
                 SaleID = saleId,
-                ProcessedByUserID = ownerId,
+                ProcessedByUserID = await _db.SeedUserAsync("Manager", "manager"),
                 RefundMethod = "Cash",
                 Reason = "Wrong size",
                 Items = new List<SalesReturnRequestItemModel>
@@ -290,12 +311,15 @@ namespace SalesManager.Controller.Tests
             Assert.Equal(1, await _db.CountAsync("SalesReturns"));
             Assert.Equal(9, await _db.StockAsync(variantId));
 
-            // The owning cashier keeps full access.
+            // The owning cashier keeps read access.
             TestData.LoginAsCashier(ownerId);
 
             Assert.NotNull(await controller.GetSaleDetailsAsync(saleId));
             Assert.Single(await controller.GetReturnItemsAsync(ownerReturn.ReturnID));
 
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+                controller.ProcessReturnAsync(saleId, "Cash", "Correction", new(), isVoid: true));
+            TestData.LoginAs("Manager", await _db.SeedUserAsync("Manager", "manager2"));
             SalesReturnResultModel finalReturn = await controller.ProcessReturnAsync(
                 saleId, "Cash", "Wrong size",
                 new List<SalesReturnRequestItemModel>

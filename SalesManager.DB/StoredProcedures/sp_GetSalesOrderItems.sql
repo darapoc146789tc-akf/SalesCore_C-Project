@@ -8,6 +8,7 @@ BEGIN
         OI.OrderItemID,
         P.ProductName,
         PV.SKU,
+        PV.UnitOfMeasure,
         PV.Size + ', ' + PV.Color AS VariantDetails,
         OI.VariantID,
         OI.Quantity,

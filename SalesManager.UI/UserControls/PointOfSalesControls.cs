@@ -3,7 +3,6 @@ using SalesManager.Model;
 using SalesManager.Model.Product;
 using SalesManager.Model.Sale;
 using SalesManager.Util;
-using System.Drawing.Printing;
 
 namespace SalesManager.UI
 {
@@ -13,7 +12,6 @@ namespace SalesManager.UI
         private readonly CustomerController _customerController;
 
         private UserModel _currentUser;
-        private SalesReceiptModel _currentSaleReceipt;
         // Sale finalized from this POS screen, so the Crystal Report button can
         // reopen its report without going through Sales History.
         private int? _lastFinalizedSaleId;
@@ -35,7 +33,6 @@ namespace SalesManager.UI
             lblChange.Text = 0m.ToString("C2");
             lblGrandTotal.Text = 0m.ToString("C2");
 
-            _currentSaleReceipt = new SalesReceiptModel();
             _currentUser = SessionUtil.Instance.CurrentUser;
             _salesController = new SalesController();
             _customerController = new CustomerController();
@@ -66,13 +63,14 @@ namespace SalesManager.UI
             tblSalesCart.Columns["Discount"].FillWeight = 70;
             tblSalesCart.Columns["LineTotal"].FillWeight = 80;
 
-            saleReceiptDocument.DefaultPageSettings.PaperSize = new PaperSize("Receipt", 315, 615);
-            saleReceiptDocument.DefaultPageSettings.Margins = new Margins(20, 20, 30, 10);
-
-            saleReceiptDocument.PrintPage -= saleReceiptDocument_PrintPage;
-            saleReceiptDocument.PrintPage += saleReceiptDocument_PrintPage;
-
-            saleReceiptPreview.Document = saleReceiptDocument;
+            btnClear.Click += (_, _) =>
+            {
+                txtSearch.Clear();
+                cmbFilter.SelectedIndex = 0;
+                btnRefresh.PerformClick();
+            };
+            btnCrystalReport.Enabled = false;
+            btnCrystalReport.Text = "Last invoice · Crystal";
         }
 
         private async void POSControls_Load(object sender, EventArgs e)
@@ -364,23 +362,9 @@ namespace SalesManager.UI
             }
         }
 
-        private int CalculateReceiptHeight()
-        {
-            int baseHeight = 400;
-
-            int heightPerItem = 40;
-
-            int itemCount = _currentSaleReceipt?.Items?.Count ?? 0;
-            int totalHeight = baseHeight + (itemCount * heightPerItem);
-
-            int minHeight = 615;
-            int maxHeight = 1400;
-
-            return Math.Max(minHeight, Math.Min(totalHeight, maxHeight));
-        }
-
         private async void btnFinalizeSale_Click(object sender, EventArgs e)
         {
+            btnFinalizeSale.Enabled = false;
             try
             {
                 if (!_salesController.CartItems.Any())
@@ -401,12 +385,9 @@ namespace SalesManager.UI
                 DialogResult finalizeSaleResult = MessageBox.Show("Are you sure you want to finalize the sale?", "Confirm Finalize Sale", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
                 if (finalizeSaleResult == DialogResult.Yes)
                 {
-                    List<SalesCartModel> cartCopy = _salesController.CartItems.ToList();
                     CustomerModel walkInCustomer = await _customerController.GetWalkInCustomerAsync();
                     CustomerModel selectedCustomer = cmbCustomer.SelectedItem as CustomerModel ?? walkInCustomer;
 
-                    decimal paymentCopy = _salesController.PaymentAmount;
-                    decimal changeDueCopy = _salesController.GetChangeDue();
                     string paymentMethodCopy = string.IsNullOrWhiteSpace(cmbPaymentMethod.Text)
                         ? PaymentMethods.Cash
                         : cmbPaymentMethod.Text;
@@ -414,27 +395,10 @@ namespace SalesManager.UI
 
                     int newSaleId = await _salesController.FinalizeSaleAsync(selectedCustomer.CustomerID);
                     await LoggerUtil.Instance.LogInfoAsync($"SALE SUCCESS! Sale ID: {newSaleId} finalized by user {_currentUser.UserID}. Grand Total: {grandTotal:C2}.");
-                    MessageBox.Show($"Sale finalized successfully! Sale ID: {newSaleId}", "Sale Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     _lastFinalizedSaleId = newSaleId;
-
-                    _currentSaleReceipt = new SalesReceiptModel
-                    {
-                        SaleId = newSaleId,
-                        CustomerName = selectedCustomer.DisplayName,
-                        Items = cartCopy,
-                        PaymentAmount = paymentCopy,
-                        ChangeDue = changeDueCopy,
-                        PaymentMethod = paymentMethodCopy,
-                        TaxRate = _salesController.TaxRate
-                    };
-
-                    DialogResult printResult = MessageBox.Show("Would you like to print a sale receipt?", "Print Receipt", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-                    if (printResult == DialogResult.Yes)
-                    {
-                        int dynamicHeight = CalculateReceiptHeight();
-                        saleReceiptDocument.DefaultPageSettings.PaperSize = new PaperSize("Receipt", 315, dynamicHeight);
-                        saleReceiptPreview.ShowDialog();
-                    }
+                    btnCrystalReport.Text = $"INV-{newSaleId:000000} · Crystal";
+                    btnCrystalReport.Enabled = true;
+                    CrystalReportLauncher.Open(newSaleId);
 
                     _salesController.PaymentAmount = 0.00m;
                     cmbCustomer.SelectedIndex = 0;
@@ -453,6 +417,7 @@ namespace SalesManager.UI
                 await LoggerUtil.Instance.LogExceptionAsync(ex, "CRITICAL: Unexpected error finalizing sale.");
                 MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+            finally { btnFinalizeSale.Enabled = true; }
         }
 
         private void btnCrystalReport_Click(object sender, EventArgs e)
@@ -509,136 +474,6 @@ namespace SalesManager.UI
                 }
             }
             return selectedIDs.Distinct().ToList();
-        }
-
-        private void saleReceiptDocument_PrintPage(object sender, PrintPageEventArgs e)
-        {
-            Graphics? maybeGraphics = e.Graphics;
-            if (maybeGraphics == null)
-            {
-                e.HasMorePages = false;
-                return;
-            }
-
-            Graphics g = maybeGraphics;
-            float leftMargin = e.MarginBounds.Left;
-            float pageWidth = e.MarginBounds.Width;
-            float yPosition = e.MarginBounds.Top;
-
-            Font titleFont = new Font("Courier New", 18, FontStyle.Bold);
-            Font boldFont = new Font("Courier New", 9, FontStyle.Bold);
-            Font normalFont = new Font("Courier New", 8, FontStyle.Regular);
-            Font smallFont = new Font("Courier New", 7, FontStyle.Regular);
-
-            DateTime receiptDateTime = DateTime.Now;
-            SalesReceiptModel saleReceipt = _currentSaleReceipt;
-
-            yPosition = PrintCentered(g, "SalesCore", titleFont, leftMargin, pageWidth, yPosition);
-            yPosition = PrintCentered(g, "WPWJ+55Q, Paz St, Balayan, 4213 Batangas", smallFont, leftMargin, pageWidth, yPosition);
-            yPosition = PrintCentered(g, "Tel: (420) 921-7261", smallFont, leftMargin, pageWidth, yPosition);
-            yPosition = PrintCentered(g, "Email: support@salescore.com", smallFont, leftMargin, pageWidth, yPosition);
-            yPosition += 10;
-
-            yPosition = PrintLine(g, "========================================", normalFont, leftMargin, yPosition);
-
-            yPosition = PrintLeft(g, $"Receipt No: {saleReceipt.SaleId}", normalFont, leftMargin, yPosition);
-            yPosition = PrintLeft(g, $"Date: {receiptDateTime:MMMM dd, yyyy}", normalFont, leftMargin, yPosition);
-            yPosition = PrintLeft(g, $"Time: {receiptDateTime:hh:mm tt}", normalFont, leftMargin, yPosition);
-            yPosition = PrintLeft(g, $"Cashier: {_currentUser.FullName}", normalFont, leftMargin, yPosition);
-            yPosition = PrintLeft(g, $"Customer: {saleReceipt.CustomerName}", normalFont, leftMargin, yPosition);
-
-            yPosition = PrintLine(g, "========================================", normalFont, leftMargin, yPosition);
-
-            yPosition = PrintLeft(g, "ITEM            QTY  PRICE    TOTAL", boldFont, leftMargin, yPosition);
-            yPosition = PrintLine(g, "----------------------------------------", normalFont, leftMargin, yPosition);
-
-            foreach (var item in saleReceipt.Items)
-            {
-                string itemNamePadded = item.SKU.Length > 15
-                    ? item.SKU.Substring(0, 15) : item.SKU.PadRight(15);
-
-                decimal itemLineTotal = item.LineTotal;
-
-                string itemLine = $"{itemNamePadded}  {item.Quantity,3}  {item.UnitPrice,7:F2}  ={itemLineTotal,8:F2}";
-                yPosition = PrintLeft(g, itemLine, normalFont, leftMargin, yPosition);
-
-                if (item.Discount > 0)
-                {
-                    string discLine = $"-{item.Discount:C2}";
-                    yPosition = PrintRight(g, discLine, smallFont, leftMargin, pageWidth, yPosition);
-                }
-
-                yPosition += 3;
-            }
-
-            yPosition = PrintLine(g, "----------------------------------------", normalFont, leftMargin, yPosition);
-
-            yPosition = PrintCentered(g, $"Total Items: {saleReceipt.TotalItems}", normalFont, leftMargin, pageWidth, yPosition);
-            yPosition = PrintCentered(g, $"Subtotal: {saleReceipt.Subtotal:C2}", normalFont, leftMargin, pageWidth, yPosition);
-
-            if (saleReceipt.TotalDiscount > 0)
-            {
-                yPosition = PrintCentered(g, $"Discount ({saleReceipt.DiscountRate:F1}%): -{saleReceipt.TotalDiscount:C2}",
-                    normalFont, leftMargin, pageWidth, yPosition);
-            }
-
-            if (saleReceipt.TaxRate > 0)
-            {
-                yPosition = PrintCentered(g, $"VAT ({saleReceipt.TaxRate * 100:0.##}%): {saleReceipt.TaxAmount:C2}",
-                    normalFont, leftMargin, pageWidth, yPosition);
-            }
-
-            yPosition = PrintLine(g, "========================================", normalFont, leftMargin, yPosition);
-
-            yPosition = PrintCentered(g, $"GRAND TOTAL: {saleReceipt.GrandTotal:C2}", boldFont, leftMargin, pageWidth, yPosition);
-
-            yPosition = PrintLine(g, "========================================", normalFont, leftMargin, yPosition);
-
-            yPosition = PrintCentered(g, $"{saleReceipt.PaymentMethod} Payment: {saleReceipt.PaymentAmount:C2}", normalFont, leftMargin, pageWidth, yPosition);
-            yPosition = PrintCentered(g, $"Change: {saleReceipt.ChangeDue:C2}", normalFont, leftMargin, pageWidth, yPosition);
-
-            yPosition += 15;
-            yPosition = PrintLine(g, "========================================", normalFont, leftMargin, yPosition);
-
-            yPosition = PrintCentered(g, "THANK YOU!", boldFont, leftMargin, pageWidth, yPosition);
-            yPosition = PrintCentered(g, "Please Come Again", normalFont, leftMargin, pageWidth, yPosition);
-            yPosition += 10;
-            yPosition = PrintCentered(g, "This serves as your official receipt", smallFont, leftMargin, pageWidth, yPosition);
-
-            titleFont.Dispose();
-            boldFont.Dispose();
-            normalFont.Dispose();
-            smallFont.Dispose();
-
-            e.HasMorePages = false;
-        }
-
-        private float PrintCentered(Graphics g, string text, Font font, float leftMargin, float pageWidth, float yPosition)
-        {
-            SizeF size = g.MeasureString(text, font);
-            float x = leftMargin + (pageWidth - size.Width) / 2;
-            g.DrawString(text, font, Brushes.Black, x, yPosition);
-            return yPosition + font.GetHeight(g);
-        }
-
-        private float PrintLeft(Graphics g, string text, Font font, float leftMargin, float yPosition)
-        {
-            g.DrawString(text, font, Brushes.Black, leftMargin, yPosition);
-            return yPosition + font.GetHeight(g);
-        }
-
-        private float PrintLine(Graphics g, string text, Font font, float leftMargin, float yPosition)
-        {
-            g.DrawString(text, font, Brushes.Black, leftMargin, yPosition);
-            return yPosition + font.GetHeight(g);
-        }
-
-        private float PrintRight(Graphics g, string text, Font font, float leftMargin, float pageWidth, float yPosition)
-        {
-            SizeF textSize = g.MeasureString(text, font);
-            float xPosition = leftMargin + pageWidth - textSize.Width;
-            g.DrawString(text, font, Brushes.Red, xPosition, yPosition);
-            return yPosition + font.GetHeight(g);
         }
 
         private async void btnRefresh_Click(object sender, EventArgs e)

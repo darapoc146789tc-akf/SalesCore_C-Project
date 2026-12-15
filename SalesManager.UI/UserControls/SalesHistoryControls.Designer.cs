@@ -29,7 +29,7 @@ namespace SalesManager.UI
             lblStatus = new Label();
             lblRefunds = new Label();
             dgvSales = new DataGridView();
-            btnViewInvoice = new Button();
+            btnVoid = new Button();
             btnReturn = new Button();
             btnCrystalReport = new Button();
             labelStatusFilter = new Label();
@@ -175,20 +175,20 @@ namespace SalesManager.UI
             dgvSales.TabIndex = 11;
             dgvSales.CellDoubleClick += dgvSales_CellDoubleClick;
             // 
-            // btnViewInvoice
-            // 
-            btnViewInvoice.BackColor = SystemColors.Highlight;
-            btnViewInvoice.FlatAppearance.BorderSize = 0;
-            btnViewInvoice.FlatStyle = FlatStyle.Flat;
-            btnViewInvoice.Font = new Font("Segoe UI Semibold", 14F, FontStyle.Bold);
-            btnViewInvoice.ForeColor = Color.White;
-            btnViewInvoice.Location = new Point(56, 714);
-            btnViewInvoice.Name = "btnViewInvoice";
-            btnViewInvoice.Size = new Size(240, 54);
-            btnViewInvoice.TabIndex = 12;
-            btnViewInvoice.Text = "View Invoice";
-            btnViewInvoice.UseVisualStyleBackColor = false;
-            btnViewInvoice.Click += btnViewInvoice_Click;
+            // btnVoid
+            //
+            btnVoid.BackColor = Color.Firebrick;
+            btnVoid.FlatAppearance.BorderSize = 0;
+            btnVoid.FlatStyle = FlatStyle.Flat;
+            btnVoid.Font = new Font("Segoe UI Semibold", 14F, FontStyle.Bold);
+            btnVoid.ForeColor = Color.White;
+            btnVoid.Location = new Point(56, 714);
+            btnVoid.Name = "btnVoid";
+            btnVoid.Size = new Size(240, 54);
+            btnVoid.TabIndex = 12;
+            btnVoid.Text = "Void Sale";
+            btnVoid.UseVisualStyleBackColor = false;
+            btnVoid.Click += btnVoid_Click;
             // 
             // btnReturn
             // 
@@ -216,7 +216,7 @@ namespace SalesManager.UI
             btnCrystalReport.Name = "btnCrystalReport";
             btnCrystalReport.Size = new Size(260, 54);
             btnCrystalReport.TabIndex = 14;
-            btnCrystalReport.Text = "Crystal Report";
+            btnCrystalReport.Text = "Invoice · Crystal";
             btnCrystalReport.UseVisualStyleBackColor = false;
             btnCrystalReport.Click += btnCrystalReport_Click;
             //
@@ -235,7 +235,7 @@ namespace SalesManager.UI
             cmbStatusFilter.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbStatusFilter.Font = new Font("Segoe UI", 13F);
             cmbStatusFilter.FormattingEnabled = true;
-            cmbStatusFilter.Items.AddRange(new object[] { "All Statuses", "Completed", "Partially Refunded", "Refunded" });
+            cmbStatusFilter.Items.AddRange(new object[] { "All Statuses", "Completed", "Partially Refunded", "Refunded", "Voided" });
             cmbStatusFilter.Location = new Point(1045, 148);
             cmbStatusFilter.Name = "cmbStatusFilter";
             cmbStatusFilter.Size = new Size(215, 38);
@@ -251,7 +251,7 @@ namespace SalesManager.UI
             Controls.Add(labelStatusFilter);
             Controls.Add(btnCrystalReport);
             Controls.Add(btnReturn);
-            Controls.Add(btnViewInvoice);
+            Controls.Add(btnVoid);
             Controls.Add(dgvSales);
             Controls.Add(lblRefunds);
             Controls.Add(lblStatus);
@@ -286,7 +286,7 @@ namespace SalesManager.UI
         private Label lblStatus;
         private Label lblRefunds;
         private DataGridView dgvSales;
-        private Button btnViewInvoice;
+        private Button btnVoid;
         private Button btnReturn;
         private Button btnCrystalReport;
         private Label labelStatusFilter;
