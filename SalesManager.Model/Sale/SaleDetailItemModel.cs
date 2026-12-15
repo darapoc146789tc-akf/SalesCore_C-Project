@@ -13,6 +13,10 @@ namespace SalesManager.Model.Sale
         public decimal Discount { get; set; }
         public decimal SubTotal { get; set; }
         public int RefundedQuantity { get; set; }
+        public decimal RefundedNet { get; set; }
         public int ReturnableQuantity { get; set; }
+
+        public decimal RefundNet(int quantity) => quantity <= 0 ? 0 :
+            Math.Round(SubTotal * (RefundedQuantity + quantity) / Quantity, 2, MidpointRounding.AwayFromZero) - RefundedNet;
     }
 }

@@ -19,7 +19,15 @@ namespace SalesManager.Model.Sale
         public decimal RefundedAmount { get; set; }
         public List<SaleDetailItemModel> Items { get; set; } = new List<SaleDetailItemModel>();
 
-        public decimal NetTotal => Subtotal - TotalDiscount;
+        // SalesItems.SubTotal already includes the line discount.
+        public decimal NetTotal => Subtotal;
         public decimal RemainingRefundable => TotalAmount - RefundedAmount;
+
+        public decimal PreviewRefund(decimal additionalNet)
+        {
+            if (additionalNet == 0) return 0;
+            decimal cumulative = Items.Sum(item => item.RefundedNet) + additionalNet;
+            return cumulative + Math.Round(cumulative * TaxRate, 2, MidpointRounding.AwayFromZero) - RefundedAmount;
+        }
     }
 }

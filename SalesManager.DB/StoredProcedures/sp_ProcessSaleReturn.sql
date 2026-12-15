@@ -72,16 +72,19 @@ BEGIN
             VariantID INT NOT NULL,
             SoldQuantity INT NOT NULL,
             ReturnedQuantity INT NOT NULL,
+            ReturnedNet DECIMAL(10, 2) NOT NULL,
+            LineRefund DECIMAL(10, 2) NULL,
             UnitPrice DECIMAL(10, 2) NOT NULL,
             SubTotal DECIMAL(10, 2) NOT NULL
         );
 
-        INSERT INTO @Returnable (SaleItemID, VariantID, SoldQuantity, ReturnedQuantity, UnitPrice, SubTotal)
+        INSERT INTO @Returnable (SaleItemID, VariantID, SoldQuantity, ReturnedQuantity, ReturnedNet, UnitPrice, SubTotal)
         SELECT
             SI.SaleItemID,
             SI.VariantID,
             SI.Quantity,
             ISNULL(SUM(RI.Quantity), 0),
+            ISNULL(SUM(RI.RefundAmount), 0),
             SI.UnitPrice,
             SI.SubTotal
         FROM
@@ -105,18 +108,18 @@ BEGIN
             RAISERROR('Return failed: One or more items are not part of this sale or exceed the returnable quantity.', 16, 1);
         END
 
-        DECLARE @NetRefund DECIMAL(10, 2) = 0.00;
+        -- Round cumulative entitlements, then subtract amounts already paid.
+        -- Splitting a discounted line across receipts must not create or lose centavos.
+        UPDATE R SET LineRefund = ROUND(R.SubTotal * (R.ReturnedQuantity + Q.Quantity) / R.SoldQuantity, 2) - R.ReturnedNet
+        FROM @Returnable R JOIN @ReturnItems Q ON Q.SaleItemID = R.SaleItemID;
 
-        SELECT
-            @NetRefund = SUM(ROUND(CAST(R.SubTotal AS DECIMAL(18, 4)) * RQ.Quantity / R.SoldQuantity, 2))
-        FROM
-            @ReturnItems RQ
-        INNER JOIN
-            @Returnable R ON RQ.SaleItemID = R.SaleItemID;
-
-        DECLARE @TaxRate DECIMAL(5, 4) = (SELECT TaxRate FROM Sales WHERE SaleID = @SaleID);
-        DECLARE @RefundTax DECIMAL(10, 2) = ROUND(@NetRefund * @TaxRate, 2);
-        DECLARE @RefundAmount DECIMAL(10, 2) = @NetRefund + @RefundTax;
+        DECLARE @CumulativeNet DECIMAL(10, 2) =
+            (SELECT SUM(ReturnedNet + ISNULL(LineRefund, 0)) FROM @Returnable);
+        DECLARE @AlreadyPaid DECIMAL(10, 2) =
+            (SELECT ISNULL(SUM(RefundAmount), 0) FROM SalesReturns WHERE SaleID = @SaleID);
+        DECLARE @RefundAmount DECIMAL(10, 2);
+        SELECT @RefundAmount = @CumulativeNet + ROUND(@CumulativeNet * TaxRate, 2) - @AlreadyPaid
+        FROM Sales WHERE SaleID = @SaleID;
 
         INSERT INTO SalesReturns (SaleID, ProcessedByUserID, RefundAmount, RefundMethod, Reason, IsVoid)
         VALUES (@SaleID, @ProcessedByUserID, @RefundAmount, @RefundMethod, LTRIM(RTRIM(@Reason)), @IsVoid);
@@ -130,7 +133,7 @@ BEGIN
             R.VariantID,
             RQ.Quantity,
             R.UnitPrice,
-            ROUND(CAST(R.SubTotal AS DECIMAL(18, 4)) * RQ.Quantity / R.SoldQuantity, 2)
+            R.LineRefund
         FROM
             @ReturnItems RQ
         INNER JOIN

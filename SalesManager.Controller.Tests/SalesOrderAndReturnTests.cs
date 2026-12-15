@@ -46,6 +46,31 @@ namespace SalesManager.Controller.Tests
             };
 
         [ScratchDbFact]
+        public async Task SplitReturns_RefundExactlyWhatWasPaidIncludingDiscountAndVat()
+        {
+            var (cashier, customer, variant) = await SeedAsync();
+            var orders = new SalesOrderRepository(_db.ConnectionString);
+            int order = await orders.CreateOrderAsync(Order(cashier, customer, variant, 3, 10m));
+            var (sale, paid, _) = await orders.CompleteOrderAsync(order, cashier, 350m, "Cash");
+            TestData.LoginAs("Manager", await _db.SeedUserAsync("Manager", "supervisor"));
+            var history = new SalesHistoryController(new SalesHistoryRepository(_db.ConnectionString));
+            decimal refunded = 0;
+            for (int i = 0; i < 3; i++)
+            {
+                var details = (await history.GetSaleDetailsAsync(sale))!;
+                var line = Assert.Single(details.Items);
+                decimal preview = details.PreviewRefund(line.RefundNet(1));
+                var result = await history.ProcessReturnAsync(sale, "Cash", "One unit returned",
+                    new() { new() { SaleItemID = line.SaleItemID, Quantity = 1 } });
+                Assert.Equal(preview, result.RefundAmount);
+                refunded += result.RefundAmount;
+            }
+            Assert.Equal(paid, refunded);
+            Assert.Equal(10, await _db.StockAsync(variant));
+            Assert.Equal("Refunded", Assert.Single(await history.GetHistoryAsync(DateTime.Today, DateTime.Today)).Status);
+        }
+
+        [ScratchDbFact]
         public async Task Manager_VoidRequiresEntireSaleAndRestoresStockOnce()
         {
             var (cashier, customer, variant) = await SeedAsync();

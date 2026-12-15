@@ -108,6 +108,7 @@ namespace SalesManager.Repository
                     Discount = reader.GetDecimal(reader.GetOrdinal("Discount")),
                     SubTotal = reader.GetDecimal(reader.GetOrdinal("SubTotal")),
                     RefundedQuantity = reader.GetInt32(reader.GetOrdinal("RefundedQuantity")),
+                    RefundedNet = (decimal)reader["RefundedNet"],
                     ReturnableQuantity = reader.GetInt32(reader.GetOrdinal("ReturnableQuantity"))
                 });
             }

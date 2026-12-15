@@ -127,7 +127,7 @@ namespace SalesManager.UI
                         item.Quantity,
                         item.RefundedQuantity,
                         _isVoid ? item.Quantity : 0,
-                        CalculateLineRefund(item, _isVoid ? item.Quantity : 0).ToString("C2"));
+                        0m.ToString("C2"));
 
                     dgvReturnItems.Rows[index].Tag = item;
 
@@ -170,9 +170,6 @@ namespace SalesManager.UI
             quantity = Math.Min(quantity, item.ReturnableQuantity);
             row.Cells["ReturnQuantity"].Value = quantity;
 
-            decimal lineRefund = CalculateLineRefund(item, quantity);
-            row.Cells["RefundLine"].Value = lineRefund.ToString("C2");
-
             RefreshRefundPreview();
         }
 
@@ -183,7 +180,8 @@ namespace SalesManager.UI
                 return;
             }
 
-            decimal netRefund = 0m;
+            decimal net = 0m;
+            decimal total = 0m;
 
             foreach (DataGridViewRow row in dgvReturnItems.Rows)
             {
@@ -193,23 +191,16 @@ namespace SalesManager.UI
                 }
 
                 int quantity = ParseQuantity(row.Cells["ReturnQuantity"].Value);
-                netRefund += Math.Round(item.SubTotal * quantity / item.Quantity, 2, MidpointRounding.AwayFromZero);
+                decimal previous = total;
+                if (quantity > 0)
+                {
+                    net += item.RefundNet(quantity);
+                    total = _details.PreviewRefund(net);
+                }
+                row.Cells["RefundLine"].Value = (total - previous).ToString("C2");
             }
 
-            decimal tax = Math.Round(netRefund * _details.TaxRate, 2, MidpointRounding.AwayFromZero);
-            lblRefundAmount.Text = (netRefund + tax).ToString("C2");
-        }
-
-        private decimal CalculateLineRefund(SaleDetailItemModel item, int quantity)
-        {
-            if (_details == null || item.Quantity <= 0 || quantity <= 0)
-            {
-                return 0m;
-            }
-
-            decimal net = Math.Round(item.SubTotal * quantity / item.Quantity, 2, MidpointRounding.AwayFromZero);
-            decimal tax = Math.Round(net * _details.TaxRate, 2, MidpointRounding.AwayFromZero);
-            return net + tax;
+            lblRefundAmount.Text = total.ToString("C2");
         }
 
         private static int ParseQuantity(object? value)

@@ -42,6 +42,7 @@ BEGIN
         SI.Discount,
         SI.SubTotal,
         ISNULL(RX.ReturnedQuantity, 0) AS RefundedQuantity,
+        ISNULL(RX.ReturnedNet, 0) AS RefundedNet,
         SI.Quantity - ISNULL(RX.ReturnedQuantity, 0) AS ReturnableQuantity
     FROM
         SalesItems SI
@@ -51,7 +52,7 @@ BEGIN
         Products P ON PV.ProductID = P.ProductID
     OUTER APPLY
     (
-        SELECT SUM(RI.Quantity) AS ReturnedQuantity
+        SELECT SUM(RI.Quantity) AS ReturnedQuantity, SUM(RI.RefundAmount) AS ReturnedNet
         FROM SalesReturnItems RI
         WHERE RI.SaleItemID = SI.SaleItemID
     ) RX

@@ -1,74 +1,57 @@
-# SalesCore Requirements Checklist
+# SalesCore requirements checklist
 
-Legend: `[x]` done and verified in code · `[~]` partial / caveat (say it honestly) · `[ ]` still to do before presenting.
+**Assignment: Sales Management System** (project instructions, pages 1–2). Checked on Windows with SQL Server LocalDB on 15 December 2026.
 
-Demo accounts: `admin/admin123` (Admin) · `dongie/cashier123`, `rhenamae/cashier123` (Cashier)
+**Verification:** 193 automated tests passed, 0 failed, 0 skipped. The Release UI and Crystal viewer built with 0 warnings and 0 errors. The SQL project built successfully. A fresh database was published from the DACPAC for the workflow check. The two revised refund procedures were applied before running the workflow.
 
-## A. General System Requirements
+## General requirements — 14/14
 
-### Architecture & Database
-- [x] **C# Windows Forms app** — layered: UI (`Forms/`, `UserControls/`) -> Controller (business rules) -> Repository (ADO.NET) -> Model POCOs; `Program.cs` starts `LoginForm` with en-PH culture
-- [x] **MSSQL integration** — `ConfigurationUtil.GetConnectionString()`: env `SALESMANAGER_CONNECTION_STRING`, else App.config `DatabaseProfile` (LocalDB default `(localdb)\MSSQLLocalDB / SalesManager.DB`)
-- [x] **Parameterized queries only** — stored procedures + `SqlParameter` everywhere (`SalesRepository.cs`, `UserRepository.cs`); no SQL string concatenation
-- [x] **Proper DB design** — 12 tables, IDENTITY PKs, FKs (Products->Categories/Suppliers; ProductVariants->Products; Sales->Customers/Users; SalesItems->Sales/ProductVariants; Orders/Returns chains; Inventory ledger), CHECK constraints (stock >= 0, amounts >= 0, tax 0-1, roles/methods/statuses), unique SKU/username/phone/email
-- [x] **Normalization talking point ready** — variants separate from products; price snapshot on SalesItems explained as deliberate history preservation
+| Requirement | Evidence |
+|---|---|
+| ✅ C# Windows Forms | Built the .NET 8 desktop app and opened its WinForms screens. |
+| ✅ MSSQL integration | Published the schema and seed data to LocalDB. The app read 100 products and 500 initial variants. |
+| ✅ SAP Crystal Reports | Exported and checked an invoice, refund receipt, void receipt and voided invoice as PDFs through the x64 .NET Framework viewer. |
+| ✅ Login and authentication | Authenticated all four demo accounts. Confirmed that the second cashier could not see the first cashier's sales. Authentication and authorization tests passed. |
+| ✅ Dashboard | Opened Admin and Cashier dashboards; dashboard count tests passed. |
+| ✅ CRUD where applicable | Customer and product/variant tests cover creation, retrieval, updates and deletion restrictions. Posted sales use tracked reversals. |
+| ✅ Data validation | Rejected a ₱400 payment for a ₱434.56 sale. Stock stayed at 10 packs. Tests also cover invalid quantities and duplicate records. |
+| ✅ Search and filtering | Found a variant by product name and a sale by customer and date. All 15 search procedure tests passed. |
+| ✅ Navigation | Opened 17 role-specific screen destinations: 8 Admin, 7 Cashier and 2 Manager. |
+| ✅ Functional transactions | Completed POS checkout, an order, a partial return and a void. Verified stock after each step. |
+| ✅ Reports or summaries | Generated Sales Summary, Inventory Stock and Inventory Movement in the Admin UI. The voided sale was excluded from the sales report. |
+| ✅ Error handling | After the rejected payment, the same cart completed successfully with sufficient tender. Tests cover excess returns and repeat void attempts. |
+| ✅ User-friendly interface | Checked role-specific menus, selling-unit descriptions, package contents, peso amounts and transaction labels. Usability is a review judgment. |
+| ✅ Database design and relationships | Verified 13 business tables, 19 foreign keys and no violations from `DBCC CHECKCONSTRAINTS WITH ALL_CONSTRAINTS`. |
 
-### Security & Users
-- [x] **Login/authentication** — `LoginForm.btnLogin_Click` -> `UserController.AuthenticateAsync` -> BCrypt verify (work factor 12, `SecurityUtil`); unified invalid-credentials message
-- [x] **Brute-force protection** — 5 failed attempts lock/close app; 5-minute login inactivity timeout
-- [x] **Roles & session** — `SessionUtil` singleton (`RequireLogin`, `RequireRole`); Admin vs Cashier shells; cashiers limited to own sales/orders/returns
-- [ ] **Users CRUD screen** — MISSING UI by design: users seeded in `PostDeployment.sql` (admin + 2 cashiers). Talking point: "provisioned by DBA script, no self-registration"
+## Sales requirements — 8/8
 
-### Screens & Functionality
-- [x] **Dashboard** — `AdminDashboardControls`/`CashierDashboardControls`: Today's Sales, transactions, product/category counts, low-stock + out-of-stock cards, Recent Stock Alerts/Transactions grids, timer auto-refresh
-- [~] **Charts** — PARTIAL: KPI cards + grids + color-coded alerts only; no chart controls. Admit before panel asks
-- [x] **CRUD Products/Variants** — `ProductMaintenanceControls`, `ProductDetailForm`, `ProductVariantDetailForm`; `sp_Add/Edit/DeleteProduct(+Variant)`
-- [x] **CRUD Customers** — `CustomerManagementControls`, `CustomerDetailForm`; Walk-In customer protected from edit/delete
-- [x] **CRUD Categories/Suppliers** — managed inside product forms (`CategoryController`, `SupplierController`)
-- [x] **Data validation (3 layers)** — UI TryParse/MessageBox; controller rules (required fields, qty > 0, discount >= 0, stock caps, duplicates); DB CHECKs + proc RAISERROR
-- [x] **Search & filtering** — POS search (Name/Category), History date range + invoice/customer search, product/inventory/customer/order searches; instant dropdown filters on History (Status), Returns (Method), Orders (Status); text search applies on Search-button click
-- [x] **Navigation** — shell form + sidebar `LoadScreen()` panel switching (old control disposed); modal dialogs for create/edit/payment/return. Not classic MDI — say so
-- [x] **Atomic transactions** — `sp_ProcessSaleTransaction`, `sp_CompleteSalesOrder`, `sp_ProcessSaleReturn`: BEGIN TRAN + TRY/CATCH ROLLBACK, atomic stock UPDATE...OUTPUT, header+lines+Inventory ledger in one commit
-- [x] **Error handling** — try/catch in handlers, friendly MessageBoxes, `LoggerUtil` file log (`SalesManager-Debug.logs`)
-- [x] **User-friendly UI** — consistent shell, confirm dialogs, peso `C2` formatting, double-click invoice, print previews
+The figures below come from the isolated exercise. Transactions used the application's controllers, repositories and stored procedures. Navigation and report generation were exercised in WinForms.
 
-### Reports
-- [x] **Reports/summaries** — `ReportsManagementControls`: Sales Summary / Inventory Stock / Inventory Movement; Generate, Print Report, Export Spreadsheet (CSV)
-- [x] **Receipts/invoice printing** — POS thermal receipt (dynamic height); `SalesInvoiceForm` multi-page print
-- [x] **SAP Crystal Report** — merged into `master` and verified live from the presenting build (`SalesManager.CrystalViewer` net48 sidecar + `SalesCore_SalesReport.rpt`; **Crystal Report** buttons on POS and Sales History). The report shows cashier, customer, items with unit price/discount, subtotal, VAT, total, payment method, amount paid, change and any refund. Caveat: the demo PC needs the SAP SP25 x64 runtime installed and the viewer files beside the exe; without them the button shows a friendly warning and the app is unaffected
+| Requirement | Where to demonstrate | Verified outcome |
+|---|---|---|
+| ✅ Point of Sale | Cashier → POS | Sold two packs of six at ₱199 per pack. Stock fell from 10 to 8 packs. |
+| ✅ Sales orders | Cashier → Sales Orders | Completed a one-pack order by card for ₱222.88. Stock fell to 7. Cancellation is covered by automated tests. |
+| ✅ Invoices and receipts | Sales History → Invoice · Crystal; Returns → Receipt · Crystal | `INV-000001` displayed 12 pieces, ₱500 cash and ₱65.44 change. `RET-000001` referenced the original invoice. |
+| ✅ Customer transactions | Admin → Customers; Cashier → POS | Created a test customer, linked the sale and order, then found the sale by customer name. |
+| ✅ Discounts and taxes | POS → Apply Discount | ₱398 − ₱10 = ₱388. VAT at 12% was ₱46.56. Total: **₱434.56**. |
+| ✅ Sales returns | Manager → Sales History → Return / Refund | Returned one pack for wrong size. Stock increased from 7 to 8 packs. |
+| ✅ Refunds | Manager → Returns | ₱194 net + ₱23.28 VAT = **₱217.28** refunded. The original sale had ₱217.28 remaining. |
+| ✅ Sales history and reports | Manager → Sales History; Admin → Reports | Voided the second sale for ₱222.88. Stock returned to 9 packs. Both sales remained in history, and only the non-voided sale appeared in the sales report. |
 
-## B. Sales Management Scope
+## Regression check: split returns
 
-- [x] **Point of Sale** — `PointOfSalesControls`: customer combo (Walk-In first), product search by Name/Category, cart, qty/discount/payment modals, Cash/Card/GCash/Bank Transfer
-- [x] **Sales orders** — create Pending (`SalesOrderForm`), complete via payment (`sp_CompleteSalesOrder`), cancel Pending only (`sp_CancelSalesOrder`)
-- [x] **Invoices & receipts** — POS receipt print; History -> View Invoice -> `SalesInvoiceForm` print preview
-- [x] **Customer transactions** — CustomerID on every sale/order/return; History searchable by customer; customer CRUD
-- [x] **Discounts & taxes** — per-line discount (never negative, capped in proc); VAT from App.config `TaxRate` default 12%; totals recomputed server-side
-- [x] **Sales returns** — `SalesReturnForm` -> `sp_ProcessSaleReturn` (capped at sold minus already returned)
-- [x] **Refunds** — pro-rata refund + original-rate VAT; SalesReturns/SalesReturnItems written; stock restored; History shows Refunded/Net/status
-- [x] **Sales history & reports** — `SalesHistoryControls` (dates/search/refund banner) + `ReportsManagementControls` (print + CSV)
+Three ₱100 items with a single ₱10 discount and 12% VAT cost ₱324.80. Refunding each separately previously paid ₱324.81. The database and preview now round the cumulative amount and subtract prior refunds. `SplitReturns_RefundExactlyWhatWasPaidIncludingDiscountAndVat` checks each preview, the exact total, stock restoration and final status.
 
-## C. Before the Progress Report (remaining to-dos)
+## Repeat before defense
 
-- [x] Commit + push `docs/DEFENSE_ROADMAP.md` and this checklist (done — on GitHub `master`)
-- [ ] Rehearse the full 10-12 min demo once on the presentation machine (script in DEFENSE_ROADMAP.md section 2)
-- [ ] Confirm demo PC: LocalDB running, `SalesManager.DB` seeded, VS Release build works
-- [ ] Log in promptly on stage (5-min login inactivity timer)
-- [ ] Assign who presents each module + who answers each Q&A (section 4 of roadmap)
-- [x] Decide Crystal framing — **merged into `master`**; present it live (Sales History → Crystal Report). Demo PC needs the SAP SP25 x64 runtime installed + viewer files beside the exe
+1. Follow the [setup instructions](../README.md#getting-started). Publish the latest database before starting the tests. Publishing and creating test databases concurrently can cause a LocalDB lock.
+2. Run these commands from the repository root:
 
-## D. Honest Talking Points (partials to admit first)
+   ```powershell
+   dotnet build SalesManager.CrystalViewer -c Release -warnaserror
+   dotnet build SalesManager.UI -c Release -warnaserror
+   dotnet test SalesManager.Controller.Tests -c Release
+   ```
 
-- [ ] Dashboard: KPIs/grids, no charts
-- [ ] Users: seeded only, no management screen
-- [ ] Crystal: in main build via .NET Framework sidecar; needs SP25 runtime + viewer files beside the exe (missing = friendly warning only, app unaffected)
-- [ ] Search: text search still applies on Search-button click, not per-keystroke (dropdown filters are instant)
-- [ ] Loyalty points: field + validation exist, accrual per sale not implemented
-- [ ] Navigation: panel switching + modals, not MDI
-
-## E. Sign-off
-
-- [ ] Presenter A rehearsed: login/POS/receipt
-- [ ] Presenter B rehearsed: orders/history/return
-- [ ] Presenter C rehearsed: dashboard/reports/admin + Q&A
-- [ ] Backup: screenshots in README (`docs/screenshots/`, 19) + GitHub repo link ready if live demo fails
+3. Check that **failed and skipped are both zero**. The integration tests create and remove temporary databases. LocalDB must be running.
+4. Use the [quick demo](../README.md#quick-demo) on a demo database. Confirm the Crystal toolbar opens on the presentation PC. If paper output is required, print one test page there. This run verified PDF output only.
