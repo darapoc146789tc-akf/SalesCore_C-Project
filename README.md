@@ -1,8 +1,35 @@
 # SalesCore: Sales & Inventory Management System
 
-**SalesCore** is a point-of-sale and inventory system for a clothing store. It is a Windows Forms desktop app built with C# and .NET 8, and it keeps its data in Microsoft SQL Server.
+**SalesCore** is a Windows desktop app for clothing stores. It tracks stock by size, color and selling unit, records sales and returns in SQL Server, and prints invoices and receipts through SAP Crystal Reports.
 
-**Development team (IT13 final project):** Arapoc, Dongie Ana Marie; Coronia, Ian Miguel; Nalzaro, Rhena Mae; Tuyac, Sophia Khym
+[Getting started](#getting-started) · [Demo accounts](#demo-accounts) · [Quick demo](#quick-demo) · [Screenshots](#screenshots) · [Team](#team)
+
+## Demo accounts
+
+Publishing `SalesManager.DB` creates these accounts for demonstration and grading. Change the passwords before using the system outside a demo.
+
+| Role | Username | Password | Access |
+| :--- | :--- | :--- | :--- |
+| Admin | `admin` | `admin123` | Manage products, inventory and customers; review reports and reverse sales. |
+| Manager | `manager` | `manager123` | Review all sales and returns, process refunds, void completed sales and reprint receipts. |
+| Cashier | `dongie` or `rhenamae` | `cashier123` | Ring up sales, manage orders and review transactions for their own sales. |
+
+## Quick demo
+
+1. **Admin → Products:** Select a product and click **Add Variant**. Enter a unique SKU, select **Pack**, set the unit price to ₱199 and initial stock to 10. Save the variant. Inventory lists variants, so a product without a variant will not appear there.
+2. **Cashier → POS:** Add the variant, set the quantity to 2 and apply a ₱10 line discount. At 12% VAT, the total is **₱434.56**. Choose Cash, use **Apply Payment** to enter ₱500, then click **Process Sale**. The invoice opens in Crystal Reports. Change is ₱65.44 and stock is 8 packs.
+3. **Manager → Sales History:** Select that invoice and click **Return / Refund**. Enter `1` in **Return Qty**, choose the method, give a reason and click **Process Return**. The refund receipt shows **₱217.28** including VAT. Stock is now 9 packs.
+4. **Manager → Sales History:** To demonstrate **Void Sale**, use a **different completed demo sale with no previous returns**. Enter a reason and confirm. SalesCore restores all units and marks the invoice **Voided**.
+
+### Printing and reprinting
+
+Use the Crystal viewer toolbar to print or export. Each refund has its own receipt number, so select the specific return when a sale has multiple refunds.
+
+| Document | Where to open it |
+| :--- | :--- |
+| Sales invoice | **Sales History → Invoice · Crystal**, or the last invoice button in POS |
+| Refund or void receipt | **Returns → Receipt · Crystal** |
+| Sales summary, inventory stock or movement report | **Reports → Generate → Crystal Report** |
 
 ---
 
@@ -53,13 +80,17 @@
 | :---: | :---: |
 | ![Create Sales Order](docs/screenshots/sales-order-form.png) | ![Return and Refund](docs/screenshots/sales-return-form.png) |
 
-| Invoice | Returns and Refunds |
-| :---: | :---: |
-| ![Sales Invoice](docs/screenshots/sales-invoice.png) | ![Returns and Refunds](docs/screenshots/sales-returns.png) |
+### Manager
 
-| Crystal refund receipt | Manager · Sales History |
+| Sales History | Returns and Refunds |
 | :---: | :---: |
-| ![Crystal refund receipt](docs/screenshots/crystal-refund.png) | ![Manager actions](docs/screenshots/sales-history-crystal.png) |
+| ![Manager actions](docs/screenshots/sales-history-crystal.png) | ![Returns and Refunds](docs/screenshots/sales-returns.png) |
+
+### SAP Crystal Reports
+
+| Sales invoice | Refund receipt |
+| :---: | :---: |
+| ![Sales invoice](docs/screenshots/sales-invoice.png) | ![Refund receipt](docs/screenshots/crystal-refund.png) |
 
 ### Cashier
 
@@ -96,14 +127,12 @@ A few things worth knowing:
 
 ## Team
 
-This project was designed and built from scratch by the four members below. No other people contributed code or design.
-
-| Name |
+| IT13 final project |
 | :--- |
 | Arapoc, Dongie Ana Marie |
-| Coronia, Ian Miguel |
-| Nalzaro, Rhena Mae |
 | Tuyac, Sophia Khym |
+| Nalzaro, Rhena Mae |
+| Coronia, Ian Miguel |
 
 ---
 
@@ -120,11 +149,13 @@ This project was designed and built from scratch by the four members below. No o
 
 ## Getting Started
 
+**Updating an existing installation?** Publish the latest `SalesManager.DB` project to your current database, rebuild the Crystal viewer in Release, then rebuild and restart the UI. Running the seed script alone does not update the schema or stored procedures.
+
 ### What you need
 
 * **Visual Studio 2022 or 2026** with the **.NET desktop development** and **Data storage and processing** workloads. The `SalesManager.DB` project needs the second one (it installs SQL Server Data Tools), and `dotnet build` cannot build it.
 * **.NET 8 SDK**
-* **(Optional, only for the Crystal Report feature) SAP Crystal Reports runtime for .NET Framework, 64-bit (SP25).** The main app builds and runs without it. Building `SalesManager.CrystalViewer` requires it, because that project references the runtime's assemblies from the GAC; at runtime the viewer exe, its DLLs and its `Reports` folder must sit next to `SalesManager.UI.exe` (the packaging script copies them into the zip, and the UI build copies an existing viewer build next to the app automatically, so **F5 works too**).
+* **.NET Framework 4.8 targeting pack** and **SAP Crystal Reports runtime for .NET Framework, 64-bit (SP25)** to build the companion viewer. Install the 64-bit runtime on every PC that previews or prints documents.
 * **A SQL Server to hold the database.** Pick one:
   * **LocalDB** is the easiest. It comes with the Data storage and processing workload.
   * **A full SQL Server instance** (Express or Developer edition) also works. See [Using SSMS or SQL Server Express](#using-ssms-or-sql-server-express).
@@ -134,6 +165,7 @@ This project was designed and built from scratch by the four members below. No o
 1.  **Download the project:**
     ```bash
     git clone https://github.com/darapoc146789tc-akf/SalesCore_C-Project.git
+    cd SalesCore_C-Project
     ```
 2.  **Open the solution:** Open `SalesManager.sln` in Visual Studio.
 3.  **Create the database:**
@@ -146,7 +178,13 @@ This project was designed and built from scratch by the four members below. No o
     * `SqlExpress` uses `.\SQLEXPRESS`.
 
     To switch, see [Using SSMS or SQL Server Express](#using-ssms-or-sql-server-express).
-5.  **Build the viewer and run the app:** Run `dotnet build SalesManager.CrystalViewer -c Release` after installing the 64-bit SAP runtime. Set `SalesManager.UI` as the startup project and press F5.
+5.  **Build the Crystal viewer** from the repository root:
+    ```powershell
+    dotnet build SalesManager.CrystalViewer -c Release
+    ```
+6.  **Run SalesCore:** Set `SalesManager.UI` as the startup project in Visual Studio and press **F5**. Sign in with a [demo account](#demo-accounts).
+
+If a document does not open, check that `SalesManager.CrystalViewer.exe`, its DLLs and the `Reports` folder are beside `SalesManager.UI.exe`. The UI build copies them from the viewer's Release output. Rebuild the viewer first, then the UI.
 
 ### Creating the database from the command line
 
@@ -190,12 +228,11 @@ To use SQL Server Express instead of LocalDB:
 
 1. Install SQL Server Express (or Developer) and SSMS, and check that you can connect to it in SSMS (for example `.\SQLEXPRESS`).
 2. Publish `SalesManager.DB` to that instance (step 3 above). Keep the database name `SalesManager.DB`.
-3. Switch the app to the `SqlExpress` profile, then restart Visual Studio (it only reads environment variables when it starts):
+3. Switch the app to the `SqlExpress` profile, then restart Visual Studio:
    ```powershell
-   setx SALESMANAGER_DB_PROFILE SqlExpress     # use SQL Server Express
-   setx SALESMANAGER_DB_PROFILE LocalDb        # go back to LocalDB
+   setx SALESMANAGER_DB_PROFILE SqlExpress
    ```
-4. Run the app. Open the same instance in SSMS to watch the data change.
+4. Run the app. Open the same instance in SSMS to watch the data change. To switch back later, run `setx SALESMANAGER_DB_PROFILE LocalDb` and restart Visual Studio.
 
 Good to know:
 
@@ -219,22 +256,11 @@ The same tests run automatically on GitHub for every push and pull request (see 
 
 ### Presentation docs
 
+Use the [quick demo](#quick-demo) for the current Manager and Crystal Reports workflows. Earlier progress scripts may show older button labels or permissions.
+
 * [docs/PROGRESS_PRESENTATION_SCRIPT.md](docs/PROGRESS_PRESENTATION_SCRIPT.md) — complete 15-minute progress walkthrough: add a product, variant, stock and customer, make a sale, take a return, open the reports and Crystal, with a requirement-by-requirement cheat sheet.
 * [docs/PROGRESS_REPORT_WALKTHROUGH.md](docs/PROGRESS_REPORT_WALKTHROUGH.md) — 8-minute progress-report script with exact clicks and printable cheat card.
 * [docs/DEMO_CLICK_TRACK.md](docs/DEMO_CLICK_TRACK.md) — pure click-by-click track for the whole demo (no speeches).
 * [docs/DEMO_SCRIPT_SIMPLE.md](docs/DEMO_SCRIPT_SIMPLE.md) — longer click-by-click final demo.
 * [docs/DEFENSE_ROADMAP.md](docs/DEFENSE_ROADMAP.md) — requirement audit, demo plan, Q&A.
 * [docs/REQUIREMENTS_CHECKLIST.md](docs/REQUIREMENTS_CHECKLIST.md) — requirement tick-boxes.
-
----
-
-## Default Logins (Demo Only)
-
-> **Warning:** These accounts are created for demonstration and grading only. Their passwords are public in this README. Never use them in a real deployment. Delete them or change their passwords first.
-
-| Role | Username | Password |
-| :--- | :--- | :--- |
-| **Admin** | `admin` | `admin123` |
-| **Manager** | `manager` | `manager123` |
-| **Cashier** | `dongie` | `cashier123` |
-| **Cashier** | `rhenamae` | `cashier123` |
