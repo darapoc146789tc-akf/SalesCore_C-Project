@@ -197,15 +197,38 @@ namespace SalesManager.Controller.Tests
 
             var box = Variant(productId, stock: 8);
             box.UnitOfMeasure = "Box";
+            box.ContentUnit = "Pair";
+            box.UnitsPerPackage = 6;
             await Repository().AddProductVariantAsync(box, userId);
-            Assert.Equal("Box", Assert.Single(await Repository().GetSaleableProductsAsync()).UnitOfMeasure);
-            Assert.Equal("Box", Assert.Single(await new InventoryRepository(_db.ConnectionString).GetAllAsync()).UnitOfMeasure);
+            Assert.Equal("Box of 6 pairs", Assert.Single(await Repository().GetSaleableProductsAsync()).SellingUnit);
+            Assert.Equal("Box of 6 pairs (48 pairs total)", Assert.Single(await new InventoryRepository(_db.ConnectionString).GetAllAsync()).UnitLabel);
+            Assert.Equal("Box of 6 pairs", Assert.Single(await Repository().GetProductsAsync()).SellingUnits);
 
             int variantId = await _db.ScalarAsync<int>("SELECT VariantID FROM ProductVariants WHERE SKU = 'TEE-1'");
             Assert.Equal(8, await _db.StockAsync(variantId));
             Assert.Equal(8, await _db.ScalarAsync<int>(
                 "SELECT QuantityChange FROM Inventory WHERE VariantID = @V AND Reason = 'Initial Receipt' AND ProcessedByUserID = @U",
                 ("@V", variantId), ("@U", userId)));
+        }
+
+        [ScratchDbFact]
+        public async Task LegacyPack_RequiresSetupBeforeSaleAndLocksContentsAfterwards()
+        {
+            (int user, int category, _) = await SeedLookupsAsync();
+            int product = await _db.AddProductAsync("Socks", category);
+            var pack = Variant(product);
+            pack.UnitOfMeasure = "Pack";
+            await Assert.ThrowsAsync<SqlException>(() => Repository().AddProductVariantAsync(pack, user));
+            pack.VariantID = await _db.AddVariantAsync(product, pack.SKU, stock: 4);
+            await _db.ExecuteAsync("UPDATE ProductVariants SET UnitOfMeasure='Pack' WHERE VariantID=@V", ("@V", pack.VariantID));
+            Assert.Empty(await Repository().GetSaleableProductsAsync());
+            pack.ContentUnit = "Pair";
+            pack.UnitsPerPackage = 6;
+            await Repository().EditProductVariantAsync(pack);
+            Assert.Equal("Pack of 6 pairs (24 pairs total)", Assert.Single(await Repository().GetSaleableProductsAsync()).UnitLabel);
+            pack.UnitsPerPackage = 12;
+            await Assert.ThrowsAsync<SqlException>(() => Repository().EditProductVariantAsync(pack));
+            Assert.Equal(4, await _db.StockAsync(pack.VariantID));
         }
 
         [ScratchDbFact]

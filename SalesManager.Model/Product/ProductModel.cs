@@ -2,6 +2,8 @@
 {
     public class ProductModel
     {
+        [System.ComponentModel.DisplayName("Selling units")]
+        public string SellingUnits { get; set; } = "No variants";
         public int ProductID { get; set; }
         public required string ProductName { get; set; }
         public required string Category { get; set; }

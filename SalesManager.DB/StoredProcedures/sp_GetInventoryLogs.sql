@@ -6,6 +6,7 @@ BEGIN
 
     SELECT
         I.InventoryID,
+        PV.UnitOfMeasure, PV.ContentUnit, PV.UnitsPerPackage,
         I.VariantID,
         I.QuantityChange,
         I.ChangeDate,
@@ -17,6 +18,7 @@ BEGIN
 
     FROM
         Inventory I
+    JOIN ProductVariants PV ON PV.VariantID = I.VariantID
     INNER JOIN
         Users U ON I.ProcessedByUserID = U.UserID
 

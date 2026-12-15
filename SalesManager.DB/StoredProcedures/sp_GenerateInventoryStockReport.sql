@@ -5,7 +5,7 @@ BEGIN
 
     SELECT
         PV.SKU,
-        PV.UnitOfMeasure,
+        PV.UnitOfMeasure, PV.ContentUnit, PV.UnitsPerPackage, PV.SellingUnit,
         P.ProductName,
         CAT.CategoryName,
         PV.Size + ', ' + PV.Color AS VariantDetails,

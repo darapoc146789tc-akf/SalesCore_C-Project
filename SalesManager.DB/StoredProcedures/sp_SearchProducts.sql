@@ -14,6 +14,9 @@ BEGIN
     SELECT
         P.ProductID,
         P.ProductName,
+        COALESCE((SELECT STRING_AGG(U.SellingUnit, ', ') WITHIN GROUP (ORDER BY U.SellingUnit)
+                  FROM (SELECT DISTINCT V.SellingUnit FROM ProductVariants V
+                        WHERE V.ProductID = P.ProductID) U), 'No variants') AS SellingUnits,
         P.Status,
         C.CategoryName,
         S.SupplierName

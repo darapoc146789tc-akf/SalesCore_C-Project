@@ -73,7 +73,8 @@ BEGIN
                        ELSE ISNULL(OI.Discount, 0) END
         FROM ProductVariants PV
         INNER JOIN @OrderItems OI ON PV.VariantID = OI.VariantID
-        WHERE PV.Status = 'Active';
+        WHERE PV.Status = 'Active'
+          AND (PV.UnitOfMeasure NOT IN ('Pack','Box') OR PV.UnitsPerPackage IS NOT NULL);
 
         IF (SELECT COUNT(*) FROM @Priced) <> (SELECT COUNT(*) FROM @OrderItems)
         BEGIN

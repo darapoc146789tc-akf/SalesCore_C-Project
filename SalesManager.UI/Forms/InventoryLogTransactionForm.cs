@@ -12,12 +12,21 @@ namespace SalesManager.UI
 
         private int _inventoryItemID;
 
-        public InventoryLogTransactionForm(int inventoryItemID)
+        public InventoryLogTransactionForm(InventoryItemModel item)
         {
             InitializeComponent();
             _currentUser = SessionUtil.Instance.CurrentUser;
             _inventoryController = new InventoryController();
-            _inventoryItemID = inventoryItemID;
+            _inventoryItemID = item.VariantID;
+            Text = $"Adjust stock | {item.SKU} | {item.StockQuantity} × {item.SellingUnit}";
+            label3.Font = new Font("Segoe UI", 12, FontStyle.Bold);
+            label3.Text = $"Quantity ({item.UnitOfMeasure})";
+            var hint = new Label { AutoSize = true, Left = cmbReason.Left, Top = cmbReason.Bottom + 4,
+                Font = new Font("Segoe UI", 11), Text = $"1 unit = {item.SellingUnit}" };
+            Controls.Add(hint);
+            txtQuantityChange.TextChanged += (_, _) =>
+                hint.Text = item.IsPackage && !item.NeedsSetup && int.TryParse(txtQuantityChange.Text, out int n)
+                    ? $"{n} × {item.SellingUnit} = {item.Contents(n)}" : $"1 unit = {item.SellingUnit}";
             cmbReason.SelectedIndex = 0;
         }
 

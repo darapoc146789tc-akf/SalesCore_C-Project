@@ -2,14 +2,13 @@
 
 namespace SalesManager.Model.Product
 {
-    public class POSProductModel
+    public class POSProductModel : MeasuredItem
     {
+        protected override int UnitCount => StockQuantity;
         public int VariantID { get; set; }
         public int ProductID { get; set; }
         public required string ProductName { get; set; }
         public required string SKU { get; set; }
-        [System.ComponentModel.DisplayName("Unit")]
-        public string UnitOfMeasure { get; set; } = "Piece";
         public required string Size { get; set; }
         public required string Color { get; set; }
         public decimal SellingPrice { get; set; }
@@ -20,7 +19,7 @@ namespace SalesManager.Model.Product
         // makes WinForms ComboBox ignore this as a DisplayMember, so ToString() below is
         // what dropdowns (e.g. the sales order form) actually display.
         [Browsable(false)]
-        public string DisplayLabel => $"{ProductName} ({Size}, {Color}) - {SellingPrice:C2} per {UnitOfMeasure} [Stock: {StockQuantity}]";
+        public string DisplayLabel => $"{ProductName} ({Size}, {Color}) - {SellingPrice:C2} per {SellingUnit} [Stock: {StockQuantity}]";
 
         public override string ToString() => DisplayLabel;
     }

@@ -12,7 +12,7 @@ BEGIN
         PV.ProductID,
         P.ProductName,
         PV.SKU,
-        PV.UnitOfMeasure,
+        PV.UnitOfMeasure, PV.ContentUnit, PV.UnitsPerPackage, PV.SellingUnit,
         PV.Size,
         PV.Color,
         PV.SellingPrice,
@@ -27,6 +27,7 @@ BEGIN
     WHERE
         PV.StockQuantity > 0
         AND PV.Status = 'Active'
+          AND (PV.UnitOfMeasure NOT IN ('Pack','Box') OR PV.UnitsPerPackage IS NOT NULL)
         AND P.Status = 'Active'
         AND (@SearchPattern IS NULL 
             OR 

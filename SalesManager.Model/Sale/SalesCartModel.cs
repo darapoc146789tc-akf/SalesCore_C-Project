@@ -1,12 +1,11 @@
 ﻿namespace SalesManager.Model.Sale
 {
-    public class SalesCartModel
+    public class SalesCartModel : MeasuredItem
     {
+        protected override int UnitCount => Quantity;
         public int VariantID { get; set; }
         public required string ProductName { get; set; }
         public required string SKU { get; set; }
-        [System.ComponentModel.DisplayName("Unit")]
-        public string UnitOfMeasure { get; set; } = "Piece";
         public required string Size { get; set; }
         public required string Color { get; set; }
         public int CurrentStock { get; set; }

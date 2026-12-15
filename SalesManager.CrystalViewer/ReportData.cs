@@ -110,12 +110,17 @@ namespace SalesManager.CrystalViewer
                 net += line;
                 count += qty;
                 Add($"{item["ProductName"]} ({item["VariantDetails"]})", qty.ToString(), Money(line));
-                Add($"{item["SKU"]} • {Money((decimal)item["UnitPrice"])} / {item["UnitOfMeasure"]}", "", "");
+                Add($"{item["SKU"]} • {Money((decimal)item["UnitPrice"])} / {item["SellingUnit"]}", "", "");
+                if (item["UnitsPerPackage"] is int size)
+                {
+                    long pieces = (long)qty * size;
+                    Add($"Contents: {pieces} {item["ContentUnit"].ToString().ToLowerInvariant()}{(pieces == 1 ? "" : "s")}", "", "");
+                }
                 if (!refund && (decimal)item["Discount"] > 0)
                     Add("   Discount included", "", Money(-(decimal)item["Discount"]));
             }
             decimal total = (decimal)(refund ? reversal["RefundAmount"] : sale["TotalAmount"]);
-            Add("Units", count.ToString(), "");
+            Add("Selling units", count.ToString(), "");
             if (refund)
             {
                 Add("Refund before VAT", "", Money(net));

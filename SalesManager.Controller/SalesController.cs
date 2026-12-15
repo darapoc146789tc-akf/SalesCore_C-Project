@@ -62,7 +62,7 @@ namespace SalesManager.Controller
             {
                 if (quantityToAdd > product.StockQuantity)
                 {
-                    throw new InvalidOperationException($"Insufficient stock. Only {product.StockQuantity} available.");
+                    throw new InvalidOperationException($"Insufficient stock. Only {product.StockQuantity} × {product.SellingUnit} available.");
                 }
 
                 _cartItems.Add(new SalesCartModel
@@ -71,6 +71,8 @@ namespace SalesManager.Controller
                     ProductName = product.ProductName,
                     SKU = product.SKU,
                     UnitOfMeasure = product.UnitOfMeasure,
+                    ContentUnit = product.ContentUnit,
+                    UnitsPerPackage = product.UnitsPerPackage,
                     Size = product.Size,
                     Color = product.Color,
                     CurrentStock = product.StockQuantity,
@@ -267,7 +269,7 @@ namespace SalesManager.Controller
 
                 if (newQuantity > item.CurrentStock)
                 {
-                    failedItemNames.Add($"{item.ProductName} (Max: {item.CurrentStock})");
+                    failedItemNames.Add($"{item.ProductName} (Max: {item.CurrentStock} × {item.SellingUnit})");
                 }
                 else
                 {

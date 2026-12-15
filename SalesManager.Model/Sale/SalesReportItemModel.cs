@@ -1,7 +1,8 @@
 ﻿namespace SalesManager.Model.Sale
 {
-    public class SalesReportItemModel
+    public class SalesReportItemModel : MeasuredItem
     {
+        protected override int UnitCount => Quantity;
         public int SaleID { get; set; }
         public DateTime SaleDate { get; set; }
         public string ProcessedBy { get; set; } = string.Empty;
@@ -13,8 +14,6 @@
         public string VariantDetails { get; set; } = string.Empty;
         public string Category { get; set; } = string.Empty;
         public string SKU { get; set; } = string.Empty;
-        [System.ComponentModel.DisplayName("Unit")]
-        public string UnitOfMeasure { get; set; } = "Piece";
         public int Quantity { get; set; }
         public decimal UnitPrice { get; set; }
         public decimal Discount { get; set; }

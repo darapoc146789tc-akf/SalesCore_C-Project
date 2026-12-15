@@ -56,7 +56,8 @@ BEGIN
         INNER JOIN SalesOrderItems OI ON PV.VariantID = OI.VariantID
         WHERE OI.OrderID = @OrderID
           AND PV.StockQuantity >= OI.Quantity
-          AND PV.Status = 'Active';
+          AND PV.Status = 'Active'
+          AND (PV.UnitOfMeasure NOT IN ('Pack','Box') OR PV.UnitsPerPackage IS NOT NULL);
 
         IF @@ROWCOUNT <> (SELECT COUNT(*) FROM SalesOrderItems WHERE OrderID = @OrderID)
         BEGIN

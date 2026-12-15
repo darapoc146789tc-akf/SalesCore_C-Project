@@ -315,7 +315,9 @@ namespace SalesManager.UI
 
                 Image quantityFormIcon = Properties.Resources.icon_quantity;
 
-                string title = "Enter Quantity:";
+                string title = selectedVariantIDs.Count == 1
+                    ? "Qty: " + _salesController.CartItems.First(i => i.VariantID == selectedVariantIDs[0]).SellingUnit
+                    : "Qty per selling unit:";
                 string buttonText = "Save";
 
                 using (PointOfSaleInputForm quantityInputForm = new PointOfSaleInputForm(quantityFormIcon, title, buttonText))

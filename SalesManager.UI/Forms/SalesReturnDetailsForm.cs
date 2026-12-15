@@ -32,6 +32,7 @@ namespace SalesManager.UI
             {
                 List<SalesReturnItemModel> items = await _salesHistoryController.GetReturnItemsAsync(_salesReturn.ReturnID);
                 dgvItems.DataSource = items;
+                Workspace.FormatUnits(dgvItems);
 
                 if (dgvItems.Columns["ReturnItemID"] != null) dgvItems.Columns["ReturnItemID"].Visible = false;
                 if (dgvItems.Columns["SaleItemID"] != null) dgvItems.Columns["SaleItemID"].Visible = false;

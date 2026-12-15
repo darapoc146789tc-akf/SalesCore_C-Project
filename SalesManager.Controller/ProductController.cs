@@ -62,7 +62,20 @@ namespace SalesManager.Controller
                 throw new Exception("Prices must not be less than zero");
             }
 
+            ValidateUnit(productVariant);
             await _productRepository.AddProductVariantAsync(productVariant, processedByUserID);
+        }
+
+        private static void ValidateUnit(ProductVariantModel variant)
+        {
+            if (variant.IsPackage)
+            {
+                if (variant.ContentUnit is not ("Piece" or "Pair" or "Set") || variant.UnitsPerPackage is not > 0)
+                    throw new ArgumentException("Choose pieces, pairs or sets and enter how many are in one package.");
+            }
+            else if (variant.UnitOfMeasure is not ("Piece" or "Pair" or "Set")
+                || variant.ContentUnit != null || variant.UnitsPerPackage != null)
+                throw new ArgumentException("Choose a selling unit. Only boxes and packs have package contents.");
         }
 
         public async Task AddProductAsync(ProductModel product)
@@ -104,6 +117,7 @@ namespace SalesManager.Controller
                 throw new Exception("Prices must not be less than zero");
             }
 
+            ValidateUnit(productVariant);
             await _productRepository.EditProductVariantAsync(productVariant);
         }
 

@@ -79,7 +79,7 @@ namespace SalesManager.UI
                 case ReportType.SalesSummary:
                     dgvReport.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
                     lblLeftKPIHeader.Text = "Total Sales";
-                    lblMiddleKPIHeader.Text = "Items Sold";
+                    lblMiddleKPIHeader.Text = "Selling units sold";
                     lblRightKPIHeader.Text = "Average Sale";
                     cmbReportPeriod.Enabled = true;
                     break;
@@ -428,17 +428,17 @@ namespace SalesManager.UI
                     switch (row.DataBoundItem)
                     {
                         case SalesReportItemModel sale:
-                            writer.Write($"{sale.SaleDate:d} • {sale.ProductName} ({sale.VariantDetails}) / {sale.UnitOfMeasure} • Profit {sale.GrossProfit:C2}");
+                            writer.Write($"{sale.SaleDate:d} • {sale.ProductName} ({sale.VariantDetails}) / {sale.UnitLabel} • Profit {sale.GrossProfit:C2}");
                             writer.Write(sale.Quantity.ToString());
                             writer.Write(sale.Revenue.ToString("C2"));
                             break;
                         case InventoryStockReportModel stock:
-                            writer.Write($"{stock.SKU} • {stock.ProductName} ({stock.VariantDetails}) / {stock.UnitOfMeasure} • {stock.Status}");
+                            writer.Write($"{stock.SKU} • {stock.ProductName} ({stock.VariantDetails}) / {stock.UnitLabel} • {stock.Status}");
                             writer.Write(stock.StockQuantity.ToString());
                             writer.Write(stock.ReorderLevel.ToString());
                             break;
                         case InventoryMovementReportModel movement:
-                            writer.Write($"{movement.ChangeDate:d} • {movement.SKU} • {movement.ProductName} / {movement.UnitOfMeasure} • {movement.Reason}");
+                            writer.Write($"{movement.ChangeDate:d} • {movement.SKU} • {movement.ProductName} / {movement.UnitLabel} • {movement.Reason}");
                             writer.Write(movement.QuantityChange.ToString());
                             writer.Write(movement.TransactionReferenceID?.ToString() ?? "-");
                             break;

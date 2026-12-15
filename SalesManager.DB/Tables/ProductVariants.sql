@@ -10,7 +10,19 @@
     ReorderLevel INT NOT NULL DEFAULT 5,
     Status VARCHAR(20) NOT NULL CHECK (Status IN ('Active', 'Discontinued')) DEFAULT 'Active',
     UnitOfMeasure VARCHAR(10) NOT NULL DEFAULT 'Piece'
-        CONSTRAINT CK_ProductVariants_Unit CHECK (UnitOfMeasure IN ('Piece', 'Box', 'Pack')),
+        CONSTRAINT CK_ProductVariants_Unit CHECK (UnitOfMeasure IN ('Piece', 'Pair', 'Set', 'Box', 'Pack')),
+    ContentUnit VARCHAR(10) NULL,
+    UnitsPerPackage INT NULL,
+    -- Both NULL preserves legacy packages pending setup. Procedures require details on save.
+    CONSTRAINT CK_ProductVariants_Contents CHECK (
+        (ContentUnit IS NULL AND UnitsPerPackage IS NULL)
+        OR (UnitOfMeasure IN ('Pack','Box') AND ContentUnit IS NOT NULL
+            AND ContentUnit IN ('Piece','Pair','Set') AND UnitsPerPackage IS NOT NULL AND UnitsPerPackage > 0)),
+    SellingUnit AS CASE
+        WHEN UnitOfMeasure NOT IN ('Pack','Box') THEN UnitOfMeasure
+        WHEN UnitsPerPackage IS NULL THEN UnitOfMeasure + ' - setup required'
+        ELSE CONCAT(UnitOfMeasure, ' of ', UnitsPerPackage, ' ', LOWER(ContentUnit),
+                    CASE WHEN UnitsPerPackage = 1 THEN '' ELSE 's' END) END,
 
     FOREIGN KEY (ProductID) REFERENCES Products(ProductID)
 );

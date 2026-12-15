@@ -450,7 +450,7 @@ namespace SalesManager.UI
             label6.Name = "label6";
             label6.Size = new Size(110, 28);
             label6.TabIndex = 69;
-            label6.Text = "Total Items:";
+            label6.Text = "Sale units:";
             // 
             // btnRefresh
             // 

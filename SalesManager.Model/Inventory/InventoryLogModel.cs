@@ -1,7 +1,8 @@
 ﻿namespace SalesManager.Model.Inventory
 {
-    public class InventoryLogModel
+    public class InventoryLogModel : MeasuredItem
     {
+        protected override int UnitCount => QuantityChange;
         public int InventoryID { get; set; }
         public int VariantID { get; set; }
         public int QuantityChange { get; set; }

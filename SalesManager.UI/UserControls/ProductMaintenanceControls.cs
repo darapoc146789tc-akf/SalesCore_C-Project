@@ -56,6 +56,11 @@ namespace SalesManager.UI
                 ? $"No variants for {_selectedProduct.ProductName} · Choose Add Variant to create one"
                 : $"Product variants ({productVariants.Count}) · {_selectedProduct.ProductName}";
             btnEditVariant.Enabled = btnDeleteVariant.Enabled = productVariants.Count > 0;
+            _selectedProduct.SellingUnits = productVariants.Count == 0 ? "No variants"
+                : string.Join(", ", productVariants.Select(v => v.SellingUnit).Distinct().OrderBy(u => u));
+            tblProductMaster.Invalidate();
+            if (productVariants.Any(v => v.NeedsSetup))
+                label4.Text = $"{_selectedProduct.ProductName} · Edit Variant to specify package contents";
             tblProductVariants.DataSource = productVariants;
             tblProductVariants.Columns["VariantID"].HeaderText = "Variant ID";
             tblProductVariants.Columns["ProductID"].HeaderText = "Product ID";

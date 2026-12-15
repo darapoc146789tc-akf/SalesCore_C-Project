@@ -8,7 +8,7 @@ BEGIN
     SELECT
         I.ChangeDate,
         PV.SKU,
-        PV.UnitOfMeasure,
+        PV.UnitOfMeasure, PV.ContentUnit, PV.UnitsPerPackage, PV.SellingUnit,
         P.ProductName,
         CAT.CategoryName AS Category,
         PV.Size + ', ' + PV.Color AS VariantDetails,

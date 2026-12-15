@@ -30,6 +30,7 @@ namespace SalesManager.UI
             {
                 List<SalesOrderItemModel> items = await _salesOrderController.GetOrderItemsAsync(_order.OrderID);
                 dgvItems.DataSource = items;
+                Workspace.FormatUnits(dgvItems);
 
                 if (dgvItems.Columns["OrderItemID"] != null) dgvItems.Columns["OrderItemID"].Visible = false;
                 if (dgvItems.Columns["VariantID"] != null) dgvItems.Columns["VariantID"].Visible = false;

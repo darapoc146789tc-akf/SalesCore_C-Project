@@ -8,7 +8,7 @@ BEGIN
         PV.VariantID,
         PV.ProductID,
         PV.SKU,
-        PV.UnitOfMeasure,
+        PV.UnitOfMeasure, PV.ContentUnit, PV.UnitsPerPackage, PV.SellingUnit,
         PV.Size,
         PV.Color,
         PV.CostPrice,

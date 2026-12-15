@@ -34,6 +34,17 @@ namespace SalesManager.UI
             }
         }
 
+        internal static void FormatUnits(DataGridView grid)
+        {
+            var column = grid.Columns["UnitLabel"] ?? grid.Columns["SellingUnits"];
+            if (column == null) return;
+            column.MinimumWidth = grid.LogicalToDeviceUnits(122);
+            column.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            grid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.DisplayedCells;
+            if (grid.Columns["SKU"] is DataGridViewColumn sku && column.DisplayIndex > sku.DisplayIndex + 1)
+                column.DisplayIndex = sku.DisplayIndex + 1;
+        }
+
         internal static void Fit(UserControl screen)
         {
             screen.AutoScroll = true;
@@ -53,6 +64,8 @@ namespace SalesManager.UI
                 grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(245, 249, 253);
                 grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(22, 97, 158);
                 grid.Font = new Font("Segoe UI", 10);
+                grid.DataBindingComplete += (_, _) => FormatUnits(grid);
+                FormatUnits(grid);
             }
             foreach (Control c in screen.Controls)
             {

@@ -88,7 +88,7 @@ namespace SalesManager.UI
 
             if (quantity > product.StockQuantity)
             {
-                MessageBox.Show($"Only {product.StockQuantity} unit(s) are currently in stock.", "Add Item", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show($"Only {product.StockQuantity} × {product.SellingUnit} currently in stock.", "Add Item", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -97,7 +97,7 @@ namespace SalesManager.UI
             {
                 if (existing.Quantity + quantity > product.StockQuantity)
                 {
-                    MessageBox.Show($"Only {product.StockQuantity} unit(s) are currently in stock.", "Add Item", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show($"Only {product.StockQuantity} × {product.SellingUnit} currently in stock.", "Add Item", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
@@ -114,6 +114,8 @@ namespace SalesManager.UI
                     ProductName = product.ProductName,
                     SKU = product.SKU,
                     UnitOfMeasure = product.UnitOfMeasure,
+                    ContentUnit = product.ContentUnit,
+                    UnitsPerPackage = product.UnitsPerPackage,
                     VariantDetails = $"{product.Size}, {product.Color}",
                     CurrentStock = product.StockQuantity,
                     Quantity = quantity,
@@ -142,6 +144,7 @@ namespace SalesManager.UI
             dgvOrderItems.DataSource = null;
             dgvOrderItems.DataSource = _items.ToList();
 
+            Workspace.FormatUnits(dgvOrderItems);
             if (dgvOrderItems.Columns["VariantID"] != null) dgvOrderItems.Columns["VariantID"].Visible = false;
             if (dgvOrderItems.Columns["CurrentStock"] != null) dgvOrderItems.Columns["CurrentStock"].Visible = false;
             if (dgvOrderItems.Columns["ProductName"] != null) dgvOrderItems.Columns["ProductName"].HeaderText = "Product";

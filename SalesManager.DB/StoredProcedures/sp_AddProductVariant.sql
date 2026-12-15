@@ -9,7 +9,9 @@ CREATE PROCEDURE sp_AddProductVariant
     @ReorderLevel INT,
     @Status VARCHAR(20) = 'Active',
     @ProcessedByUserID INT,
-    @UnitOfMeasure VARCHAR(10) = 'Piece'
+    @UnitOfMeasure VARCHAR(10) = 'Piece',
+    @ContentUnit VARCHAR(10) = NULL,
+    @UnitsPerPackage INT = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -38,8 +40,11 @@ BEGIN
             RAISERROR('Selling Price cannot be less than Cost Price . Selling at a loss is not permitted.', 16, 1);
         END
         
-        INSERT INTO ProductVariants (ProductID, SKU, Size, Color, UnitOfMeasure, CostPrice, SellingPrice, StockQuantity, ReorderLevel, Status)
-        VALUES (@ProductID, @SKU, @Size, @Color, @UnitOfMeasure, @CostPrice, @SellingPrice, @InitialStock, @ReorderLevel, @Status);
+        IF @UnitOfMeasure IN ('Pack','Box') AND (@ContentUnit IS NULL OR ISNULL(@UnitsPerPackage,0) < 1)
+            RAISERROR('Specify the contents and quantity in one package.', 16, 1);
+
+        INSERT INTO ProductVariants (ProductID, SKU, Size, Color, UnitOfMeasure, ContentUnit, UnitsPerPackage, CostPrice, SellingPrice, StockQuantity, ReorderLevel, Status)
+        VALUES (@ProductID, @SKU, @Size, @Color, @UnitOfMeasure, @ContentUnit, @UnitsPerPackage, @CostPrice, @SellingPrice, @InitialStock, @ReorderLevel, @Status);
 
         SET @NewVariantID = SCOPE_IDENTITY();
 

@@ -16,7 +16,7 @@ Publishing `SalesManager.DB` creates these accounts for demonstration and gradin
 
 ## Quick demo
 
-1. **Admin → Products:** Select a product and click **Add Variant**. Enter a unique SKU, select **Pack**, set the unit price to ₱199 and initial stock to 10. Save the variant. Inventory lists variants, so a product without a variant will not appear there.
+1. **Admin → Products:** Select a product such as socks and click **Add Variant**. Enter a unique SKU, choose **Pack**, **Pair**, and **6** per pack. Set the price to ₱199 per pack and stock to 10 packs (60 pairs). Save the variant. Inventory lists variants, so a product without a variant will not appear there.
 2. **Cashier → POS:** Add the variant, set the quantity to 2 and apply a ₱10 line discount. At 12% VAT, the total is **₱434.56**. Choose Cash, use **Apply Payment** to enter ₱500, then click **Process Sale**. The invoice opens in Crystal Reports. Change is ₱65.44 and stock is 8 packs.
 3. **Manager → Sales History:** Select that invoice and click **Return / Refund**. Enter `1` in **Return Qty**, choose the method, give a reason and click **Process Return**. The refund receipt shows **₱217.28** including VAT. Stock is now 9 packs.
 4. **Manager → Sales History:** To demonstrate **Void Sale**, use a **different completed demo sale with no previous returns**. Enter a reason and confirm. SalesCore restores all units and marks the invoice **Voided**.
@@ -31,6 +31,10 @@ Use the Crystal viewer toolbar to print or export. Each refund has its own recei
 | Refund or void receipt | **Returns → Receipt · Crystal** |
 | Sales summary, inventory stock or movement report | **Reports → Generate → Crystal Report** |
 
+### Package setup
+
+If a variant shows **setup required**, open **Admin → Products → Edit Variant**. Check the physical label, select **Contains** and enter the count in one package. This keeps the existing number of packages in stock. Unconfigured packages are excluded from checkout and new orders until saved. Use a different SKU for a different pack size once stock or transactions exist.
+
 ---
 
 ## Features
@@ -39,7 +43,7 @@ Use the Crystal viewer toolbar to print or export. Each refund has its own recei
 | :--- | :--- |
 | **Login and roles** | Admin, Cashier and Manager have separate permissions. Managers open directly in Sales History with access to Returns. |
 | **Dashboards** | Admins get an overview of the store. Cashiers get a simple screen for making sales. |
-| **Products** | Set the selling unit on each variant: Piece, Box or Pack. A quantity of 1 sells one whole unit at the variant price and deducts one from stock. Existing variants default to Piece. Use a new SKU to change units after stock or orders have been recorded. |
+| **Products** | Choose Piece (one garment), Pair (socks or shoes), Set (a complete outfit), Pack or Box per SKU. For packages, enter the actual number of pieces, pairs or sets inside. Prices, stock, reorder thresholds, sales and returns count whole selling units. |
 | **Inventory** | Track how many items are in stock. Low-stock alerts warn staff when apparel is running out. |
 | **Customers** | Add, edit, search and remove customers. The protected Walk-In Customer stays as the POS default. |
 | **Sales** | Cashiers pick a customer, ring up items, choose a payment method (Cash, Card, GCash or Bank Transfer), and pay the total including the configured sales tax (12% VAT by default). Payment amount and change are saved with the sale. |

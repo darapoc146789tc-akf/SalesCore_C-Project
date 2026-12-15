@@ -139,7 +139,7 @@
             label4.Name = "label4";
             label4.Size = new Size(310, 54);
             label4.TabIndex = 4;
-            label4.Text = "Items Sold";
+            label4.Text = "Selling units sold";
             label4.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // label2

@@ -5,7 +5,8 @@ BEGIN
 
     SELECT
         PV.SKU,
-        PV.UnitOfMeasure,
+        PV.StockQuantity,
+        PV.UnitOfMeasure, PV.ContentUnit, PV.UnitsPerPackage, PV.SellingUnit,
         P.ProductName,
         PV.Size,
         PV.Color,

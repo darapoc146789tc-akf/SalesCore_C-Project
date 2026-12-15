@@ -26,6 +26,9 @@ namespace SalesManager.UI
             btnClose.Location = new Point(txtReason.Right - btnClose.Width, btnProcessReturn.Top);
             ClientSize = new Size(ClientSize.Width, btnProcessReturn.Bottom + 18);
             BuildGridColumns();
+            dgvReturnItems.Columns["VariantDetails"].HeaderText = "Variant / selling unit";
+            dgvReturnItems.Columns["VariantDetails"].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            dgvReturnItems.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
             dgvReturnItems.Columns["ReturnQuantity"].DefaultCellStyle.BackColor = Color.AliceBlue;
             if (isVoid)
             {
@@ -120,7 +123,7 @@ namespace SalesManager.UI
                     int index = dgvReturnItems.Rows.Add(
                         item.ProductName,
                         item.SKU,
-                        $"{item.VariantDetails} / {item.UnitOfMeasure}",
+                        $"{item.VariantDetails} / {item.SellingUnit}",
                         item.Quantity,
                         item.RefundedQuantity,
                         _isVoid ? item.Quantity : 0,

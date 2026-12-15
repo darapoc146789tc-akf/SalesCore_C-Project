@@ -15,7 +15,7 @@ BEGIN
         PV.Size + ', ' + PV.Color AS VariantDetails,
         CAT.CategoryName AS Category,
         PV.SKU,
-        PV.UnitOfMeasure,
+        PV.UnitOfMeasure, PV.ContentUnit, PV.UnitsPerPackage, PV.SellingUnit,
         SI.Quantity,
         SI.UnitPrice,
         SI.Discount,

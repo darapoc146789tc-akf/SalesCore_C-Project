@@ -12,6 +12,7 @@ namespace SalesManager.UI
 
             btnAction.Text = buttonText;
             lblTitle.Text = title;
+            if (title.Length > 18) lblTitle.Font = new Font("Segoe UI", 14, FontStyle.Bold);
             pbIcon.Image = formIcon;
         }
 

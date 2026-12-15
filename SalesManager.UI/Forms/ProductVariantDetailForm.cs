@@ -16,6 +16,12 @@ namespace SalesManager_Debug.UI
         private int _productVariantID;
 
         private readonly ComboBox cmbUnit = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+        private readonly ComboBox cmbContent = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+        private readonly TextBox txtCount = new() { PlaceholderText = "Whole number" };
+        private readonly Label preview = new() { BackColor = Color.AliceBlue, ForeColor = Color.MidnightBlue,
+            TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(10, 0, 10, 0) };
+        private bool packaged => cmbUnit.Text is "Pack" or "Box";
+        private int? packageCount => packaged && int.TryParse(txtCount.Text, out int n) && n > 0 ? n : null;
         private bool _isEditMode = false;
 
         public ProductVariantDetailForm(int productID)
@@ -42,22 +48,83 @@ namespace SalesManager_Debug.UI
 
         private async void ProductVariantDetailForm_Load(object sender, EventArgs e)
         {
-            int gap = txtSKU.Left / 2;
-            int width = (ClientSize.Width - 6 * gap) / 3;
-            Label unitLabel = new() { Text = "Unit of measure", AutoSize = true, Font = label2.Font, ForeColor = label2.ForeColor };
-            cmbUnit.Font = cmbSize.Font;
-            cmbUnit.Items.AddRange(new[] { "Piece", "Box", "Pack" });
-            cmbUnit.SelectedIndex = 0;
-            Controls.AddRange(new Control[] { unitLabel, cmbUnit });
-            int left = txtSKU.Left;
-            foreach (var (label, input) in new[] { (label2, cmbSize), (label3, cmbColor), (unitLabel, cmbUnit) })
+            int D(int value) => LogicalToDeviceUnits(value);
+            ClientSize = new Size(D(720), D(550));
+            CenterToScreen();
+            var unit = new Label { Text = "Selling unit" };
+            var content = new Label { Text = "Contains" };
+            var count = new Label();
+            Controls.AddRange(new Control[] { unit, content, count, cmbUnit, cmbContent, txtCount, preview });
+            cmbUnit.Items.AddRange(new[] { "Piece", "Pair", "Set", "Pack", "Box" });
+            cmbContent.Items.AddRange(new[] { "Piece", "Pair", "Set" });
+            int tab = 0;
+            void Field(Label caption, Control input, int x, int y, int width)
             {
-                label.Left = input.Left = left;
-                input.Top = cmbSize.Top;
-                label.Top = label2.Top;
-                input.Width = width;
-                left += width + gap;
+                caption.AutoSize = true;
+                caption.ForeColor = Color.FromArgb(20, 57, 90);
+                caption.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+                caption.Location = new Point(D(x), D(y));
+                input.Font = new Font("Segoe UI", 12);
+                input.SetBounds(D(x), D(y + 25), D(width), D(32));
+                input.TabIndex = tab++;
             }
+            Field(label1, txtSKU, 20, 14, 330);
+            Field(label6, cmbStatus, 370, 14, 330);
+            Field(label2, cmbSize, 20, 84, 330);
+            Field(label3, cmbColor, 370, 84, 330);
+            Field(unit, cmbUnit, 20, 154, 214);
+            Field(content, cmbContent, 252, 154, 214);
+            Field(count, txtCount, 484, 154, 216);
+            Field(label15, txtCostPrice, 20, 224, 330);
+            Field(label14, txtSellingPrice, 370, 224, 330);
+            Field(label4, txtStockQuantity, 20, 294, 330);
+            Field(label5, txtReorderLevel, 370, 294, 330);
+            preview.SetBounds(D(20), D(371), D(680), D(100));
+            preview.Font = new Font("Segoe UI", 11);
+            btnSaveVariant.SetBounds(D(20), D(488), D(200), D(42));
+            btnCloseWindow.SetBounds(D(236), D(488), D(170), D(42));
+            btnSaveVariant.TabIndex = tab++;
+            btnCloseWindow.TabIndex = tab;
+            btnCloseWindow.Font = btnSaveVariant.Font = new Font("Segoe UI", 11, FontStyle.Bold);
+            void RefreshUnit(object? sender, EventArgs args)
+            {
+                count.Visible = content.Visible = cmbContent.Visible = txtCount.Visible = packaged;
+                if (cmbUnit.SelectedIndex < 0)
+                {
+                    btnSaveVariant.Enabled = false;
+                    preview.Text = "Select how you sell this SKU: Piece for one garment, Pair for socks or shoes, Set for an outfit, or Pack / Box for packaged stock.";
+                    return;
+                }
+                string name = cmbUnit.Text.ToLowerInvariant();
+                string plural = name == "box" ? "boxes" : name + "s";
+                count.Text = $"Count per {name}";
+                label15.Text = $"Cost per {name}";
+                label14.Text = $"Selling price per {name}";
+                label4.Text = $"Stock ({plural})";
+                label5.Text = $"Low-stock threshold ({plural})";
+                btnSaveVariant.Enabled = !packaged || (packageCount.HasValue && cmbContent.SelectedIndex >= 0);
+                if (!btnSaveVariant.Enabled)
+                {
+                    preview.Text = $"Check the label on one {name}. Select what it contains and enter the exact count.\nStock and prices refer to whole {plural}.";
+                    return;
+                }
+                string inside = cmbContent.Text.ToLowerInvariant();
+                string Amount(long n) => $"{n:N0} {inside}{(n == 1 ? "" : "s")}";
+                string example = packaged ? $"1 {name} = {Amount(packageCount!.Value)}"
+                    : name == "pair" ? "Pair: two matching items, such as socks or shoes"
+                    : name == "set" ? "Set: one complete outfit sold together" : "Piece: one garment, such as a shirt or jeans";
+                if (decimal.TryParse(txtSellingPrice.Text, out decimal price))
+                    example += $"  •  {price:C2} per {name}";
+                if (int.TryParse(txtStockQuantity.Text, out int stock))
+                {
+                    example += $"\nStock: {stock:N0} {(stock == 1 ? name : plural)}";
+                    if (packaged) example += $" = {Amount((long)stock * packageCount!.Value)}";
+                }
+                preview.Text = example + (!cmbUnit.Enabled ? "\nUnit locked by stock or history. Use a new SKU for a different unit." : "");
+            }
+            foreach (Control input in new Control[] { cmbUnit, cmbContent, txtCount, txtSellingPrice, txtStockQuantity })
+                input.TextChanged += RefreshUnit;
+            RefreshUnit(null, EventArgs.Empty);
             cmbSize.DataSource = Enum.GetValues(typeof(ProductVariantModel.SizeOption));
             cmbColor.DataSource = Enum.GetValues(typeof(ProductVariantModel.ColorOption));
             cmbStatus.DataSource = Enum.GetValues(typeof(ProductVariantModel.StatusOption));
@@ -65,7 +132,9 @@ namespace SalesManager_Debug.UI
             if (_isEditMode)
             {
                 txtStockQuantity.Enabled = false;
+                btnSaveVariant.Enabled = false;
                 await LoadProductVariantDetails(_productVariantID);
+                if (!IsDisposed) RefreshUnit(null, EventArgs.Empty);
             }
         }
 
@@ -76,6 +145,10 @@ namespace SalesManager_Debug.UI
                 ProductVariantModel productVariant = await _productController.GetProductVariantByIDAsync(productVariantID);
                 txtSKU.Text = productVariant.SKU;
                 cmbUnit.SelectedItem = productVariant.UnitOfMeasure;
+                cmbContent.SelectedItem = productVariant.ContentUnit;
+                txtCount.Text = productVariant.UnitsPerPackage?.ToString();
+                cmbUnit.Enabled = !productVariant.UnitLocked;
+                cmbContent.Enabled = txtCount.Enabled = !productVariant.UnitLocked || productVariant.NeedsSetup;
                 cmbColor.Text = productVariant.Color;
                 cmbStatus.Text = productVariant.Status;
                 cmbSize.Text = productVariant.Size;
@@ -139,6 +212,8 @@ namespace SalesManager_Debug.UI
                 Size = cmbSize.Text,
                 Color = cmbColor.Text,
                 UnitOfMeasure = cmbUnit.Text,
+                ContentUnit = packaged ? cmbContent.Text : null,
+                UnitsPerPackage = packageCount,
                 Status = cmbStatus.Text,
                 CostPrice = decimal.Parse(txtCostPrice.Text.Trim()),
                 SellingPrice = decimal.Parse(txtSellingPrice.Text.Trim()),
@@ -160,6 +235,8 @@ namespace SalesManager_Debug.UI
                 Size = cmbSize.Text,
                 Color = cmbColor.Text,
                 UnitOfMeasure = cmbUnit.Text,
+                ContentUnit = packaged ? cmbContent.Text : null,
+                UnitsPerPackage = packageCount,
                 CostPrice = decimal.Parse(txtCostPrice.Text.Trim()),
                 SellingPrice = decimal.Parse(txtSellingPrice.Text.Trim()),
                 Status = cmbStatus.Text,

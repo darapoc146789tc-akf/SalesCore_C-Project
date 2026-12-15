@@ -134,13 +134,15 @@ namespace SalesManager.UI
                     throw new InvalidOperationException("Please select an inventory item to adjust stock.");
                 }
 
-                int selectedProductVariantID = dgvProducts.CurrentRow.Cells["VariantID"].Value is int variantID ? variantID : -1;
-                using (InventoryLogTransactionForm inventoryTransactionForm = new InventoryLogTransactionForm(selectedProductVariantID))
+                var item = (InventoryItemModel)dgvProducts.CurrentRow.DataBoundItem;
+                if (item.NeedsSetup)
+                    throw new InvalidOperationException($"Select {item.SKU} in Products → Edit Variant and enter the package contents first.");
+                using (InventoryLogTransactionForm inventoryTransactionForm = new InventoryLogTransactionForm(item))
                 {
                     if (inventoryTransactionForm.ShowDialog() == DialogResult.OK)
                     {
                         await LoadProducts();
-                        await LoggerUtil.Instance.LogInfoAsync($"Stock adjustment successfully completed for VariantID {selectedProductVariantID}.");
+                        await LoggerUtil.Instance.LogInfoAsync($"Stock adjustment successfully completed for VariantID {item.VariantID}.");
                     }
                 }
             }

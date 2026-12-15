@@ -74,6 +74,8 @@ namespace SalesManager.Repository
                                 VariantID = sqlDataReader.GetInt32(sqlDataReader.GetOrdinal("VariantID")),
                                 SKU = sqlDataReader.GetString(sqlDataReader.GetOrdinal("SKU")),
                                 UnitOfMeasure = sqlDataReader.GetString(sqlDataReader.GetOrdinal("UnitOfMeasure")),
+                                ContentUnit = sqlDataReader["ContentUnit"] as string,
+                                UnitsPerPackage = sqlDataReader["UnitsPerPackage"] as int?,
                                 Size = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Size")),
                                 Color = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Color")),
                                 StockQuantity = sqlDataReader.GetInt32(sqlDataReader.GetOrdinal("StockQuantity")),
@@ -123,6 +125,9 @@ namespace SalesManager.Repository
                         {
                             InventoryLogModel inventoryLog = new InventoryLogModel
                             {
+                                UnitOfMeasure = sqlDataReader.GetString(sqlDataReader.GetOrdinal("UnitOfMeasure")),
+                                ContentUnit = sqlDataReader["ContentUnit"] as string,
+                                UnitsPerPackage = sqlDataReader["UnitsPerPackage"] as int?,
                                 InventoryID = sqlDataReader.GetInt32(sqlDataReader.GetOrdinal("InventoryID")),
                                 VariantID = sqlDataReader.GetInt32(sqlDataReader.GetOrdinal("VariantID")),
                                 QuantityChange = Math.Abs(sqlDataReader.GetInt32(sqlDataReader.GetOrdinal("QuantityChange"))),
@@ -164,6 +169,8 @@ namespace SalesManager.Repository
                                 VariantID = sqlDataReader.GetInt32(sqlDataReader.GetOrdinal("VariantID")),
                                 SKU = sqlDataReader.GetString(sqlDataReader.GetOrdinal("SKU")),
                                 UnitOfMeasure = sqlDataReader.GetString(sqlDataReader.GetOrdinal("UnitOfMeasure")),
+                                ContentUnit = sqlDataReader["ContentUnit"] as string,
+                                UnitsPerPackage = sqlDataReader["UnitsPerPackage"] as int?,
                                 Size = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Size")),
                                 Color = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Color")),
                                 StockQuantity = sqlDataReader.GetInt32(sqlDataReader.GetOrdinal("StockQuantity")),
@@ -201,6 +208,8 @@ namespace SalesManager.Repository
                                 ChangeDate = sqlDataReader.GetDateTime(sqlDataReader.GetOrdinal("ChangeDate")),
                                 SKU = sqlDataReader.GetString(sqlDataReader.GetOrdinal("SKU")),
                                 UnitOfMeasure = sqlDataReader.GetString(sqlDataReader.GetOrdinal("UnitOfMeasure")),
+                                ContentUnit = sqlDataReader["ContentUnit"] as string,
+                                UnitsPerPackage = sqlDataReader["UnitsPerPackage"] as int?,
                                 ProductName = sqlDataReader.GetString(sqlDataReader.GetOrdinal("ProductName")),
                                 Category = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Category")),
                                 VariantDetails = sqlDataReader.GetString(sqlDataReader.GetOrdinal("VariantDetails")),
@@ -294,6 +303,8 @@ namespace SalesManager.Repository
                             {
                                 SKU = sqlDataReader.GetString(sqlDataReader.GetOrdinal("SKU")),
                                 UnitOfMeasure = sqlDataReader.GetString(sqlDataReader.GetOrdinal("UnitOfMeasure")),
+                                ContentUnit = sqlDataReader["ContentUnit"] as string,
+                                UnitsPerPackage = sqlDataReader["UnitsPerPackage"] as int?,
                                 ProductName = sqlDataReader.GetString(sqlDataReader.GetOrdinal("ProductName")),
                                 CategoryName = sqlDataReader.GetString(sqlDataReader.GetOrdinal("CategoryName")),
                                 VariantDetails = sqlDataReader.GetString(sqlDataReader.GetOrdinal("VariantDetails")),

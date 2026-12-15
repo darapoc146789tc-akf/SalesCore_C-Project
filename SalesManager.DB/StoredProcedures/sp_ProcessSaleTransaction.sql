@@ -76,7 +76,8 @@ BEGIN
         FROM ProductVariants PV
         INNER JOIN @SaleItems SI ON PV.VariantID = SI.VariantID
         WHERE PV.StockQuantity >= SI.Quantity
-          AND PV.Status = 'Active';
+          AND PV.Status = 'Active'
+          AND (PV.UnitOfMeasure NOT IN ('Pack','Box') OR PV.UnitsPerPackage IS NOT NULL);
 
         IF (SELECT COUNT(*) FROM @Priced) <> (SELECT COUNT(*) FROM @SaleItems)
         BEGIN

@@ -30,10 +30,13 @@ namespace SalesManager.Repository
                         {
                             ProductVariantModel productVariant = new ProductVariantModel
                             {
+                                UnitLocked = (bool)sqlDataReader["UnitLocked"],
                                 VariantID = sqlDataReader.GetInt32(sqlDataReader.GetOrdinal("VariantID")),
                                 ProductID = sqlDataReader.GetInt32(sqlDataReader.GetOrdinal("ProductID")),
                                 SKU = sqlDataReader.GetString(sqlDataReader.GetOrdinal("SKU")),
                                 UnitOfMeasure = sqlDataReader.GetString(sqlDataReader.GetOrdinal("UnitOfMeasure")),
+                                ContentUnit = sqlDataReader["ContentUnit"] as string,
+                                UnitsPerPackage = sqlDataReader["UnitsPerPackage"] as int?,
                                 Size = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Size")),
                                 Color = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Color")),
                                 CostPrice = sqlDataReader.GetDecimal(sqlDataReader.GetOrdinal("CostPrice")),
@@ -64,6 +67,8 @@ namespace SalesManager.Repository
                     sqlCommand.Parameters.AddWithValue("@Size", productVariant.Size);
                     sqlCommand.Parameters.AddWithValue("@Color", productVariant.Color);
                     sqlCommand.Parameters.AddWithValue("@UnitOfMeasure", productVariant.UnitOfMeasure);
+                    sqlCommand.Parameters.AddWithValue("@ContentUnit", (object?)productVariant.ContentUnit ?? DBNull.Value);
+                    sqlCommand.Parameters.AddWithValue("@UnitsPerPackage", (object?)productVariant.UnitsPerPackage ?? DBNull.Value);
                     sqlCommand.Parameters.AddWithValue("@CostPrice", productVariant.CostPrice);
                     sqlCommand.Parameters.AddWithValue("@SellingPrice", productVariant.SellingPrice);
                     sqlCommand.Parameters.AddWithValue("@ReorderLevel", productVariant.ReorderLevel);
@@ -104,6 +109,8 @@ namespace SalesManager.Repository
                     sqlCommand.Parameters.AddWithValue("@Size", productVariant.Size);
                     sqlCommand.Parameters.AddWithValue("@Color", productVariant.Color);
                     sqlCommand.Parameters.AddWithValue("@UnitOfMeasure", productVariant.UnitOfMeasure);
+                    sqlCommand.Parameters.AddWithValue("@ContentUnit", (object?)productVariant.ContentUnit ?? DBNull.Value);
+                    sqlCommand.Parameters.AddWithValue("@UnitsPerPackage", (object?)productVariant.UnitsPerPackage ?? DBNull.Value);
                     sqlCommand.Parameters.AddWithValue("@CostPrice", productVariant.CostPrice);
                     sqlCommand.Parameters.AddWithValue("@SellingPrice", productVariant.SellingPrice);
                     sqlCommand.Parameters.AddWithValue("@InitialStock", productVariant.StockQuantity);
@@ -149,6 +156,7 @@ namespace SalesManager.Repository
 
                             ProductModel product = new ProductModel
                             {
+                                SellingUnits = (string)sqlDataReader["SellingUnits"],
                                 ProductID = sqlDataReader.GetInt32(sqlDataReader.GetOrdinal("ProductID")),
                                 ProductName = sqlDataReader.GetString(sqlDataReader.GetOrdinal("ProductName")),
                                 Category = sqlDataReader.GetString(sqlDataReader.GetOrdinal("CategoryName")),
@@ -180,6 +188,7 @@ namespace SalesManager.Repository
 
                             ProductModel product = new ProductModel
                             {
+                                SellingUnits = (string)sqlDataReader["SellingUnits"],
                                 ProductID = sqlDataReader.GetInt32(sqlDataReader.GetOrdinal("ProductID")),
                                 ProductName = sqlDataReader.GetString(sqlDataReader.GetOrdinal("ProductName")),
                                 Category = sqlDataReader.GetString(sqlDataReader.GetOrdinal("CategoryName")),
@@ -214,6 +223,8 @@ namespace SalesManager.Repository
                                 ProductID = sqlDataReader.GetInt32(sqlDataReader.GetOrdinal("ProductID")),
                                 SKU = sqlDataReader.GetString(sqlDataReader.GetOrdinal("SKU")),
                                 UnitOfMeasure = sqlDataReader.GetString(sqlDataReader.GetOrdinal("UnitOfMeasure")),
+                                ContentUnit = sqlDataReader["ContentUnit"] as string,
+                                UnitsPerPackage = sqlDataReader["UnitsPerPackage"] as int?,
                                 Size = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Size")),
                                 Color = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Color")),
                                 CostPrice = sqlDataReader.GetDecimal(sqlDataReader.GetOrdinal("CostPrice")),
@@ -294,6 +305,7 @@ namespace SalesManager.Repository
                         {
                             ProductModel product = new ProductModel
                             {
+                                SellingUnits = (string)sqlDataReader["SellingUnits"],
                                 ProductID = sqlDataReader.GetInt32(sqlDataReader.GetOrdinal("ProductID")),
                                 ProductName = sqlDataReader.GetString(sqlDataReader.GetOrdinal("ProductName")),
                                 Category = sqlDataReader.GetString(sqlDataReader.GetOrdinal("CategoryName")),
@@ -334,6 +346,8 @@ namespace SalesManager.Repository
                                 ProductName = sqlDataReader.GetString(sqlDataReader.GetOrdinal("ProductName")),
                                 SKU = sqlDataReader.GetString(sqlDataReader.GetOrdinal("SKU")),
                                 UnitOfMeasure = sqlDataReader.GetString(sqlDataReader.GetOrdinal("UnitOfMeasure")),
+                                ContentUnit = sqlDataReader["ContentUnit"] as string,
+                                UnitsPerPackage = sqlDataReader["UnitsPerPackage"] as int?,
                                 Size = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Size")),
                                 Color = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Color")),
                                 SellingPrice = sqlDataReader.GetDecimal(sqlDataReader.GetOrdinal("SellingPrice")),
@@ -368,6 +382,8 @@ namespace SalesManager.Repository
                                 ProductName = sqlDataReader.GetString(sqlDataReader.GetOrdinal("ProductName")),
                                 SKU = sqlDataReader.GetString(sqlDataReader.GetOrdinal("SKU")),
                                 UnitOfMeasure = sqlDataReader.GetString(sqlDataReader.GetOrdinal("UnitOfMeasure")),
+                                ContentUnit = sqlDataReader["ContentUnit"] as string,
+                                UnitsPerPackage = sqlDataReader["UnitsPerPackage"] as int?,
                                 Size = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Size")),
                                 Color = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Color")),
                                 SellingPrice = sqlDataReader.GetDecimal(sqlDataReader.GetOrdinal("SellingPrice")),
@@ -398,8 +414,11 @@ namespace SalesManager.Repository
                         {
                             ProductStockAlertModel productStockAlert = new ProductStockAlertModel
                             {
+                                StockQuantity = (int)sqlDataReader["StockQuantity"],
                                 SKU = sqlDataReader.GetString(sqlDataReader.GetOrdinal("SKU")),
                                 UnitOfMeasure = sqlDataReader.GetString(sqlDataReader.GetOrdinal("UnitOfMeasure")),
+                                ContentUnit = sqlDataReader["ContentUnit"] as string,
+                                UnitsPerPackage = sqlDataReader["UnitsPerPackage"] as int?,
                                 ProductName = sqlDataReader.GetString(sqlDataReader.GetOrdinal("ProductName")),
                                 Size = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Size")),
                                 Color = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Color")),
@@ -438,6 +457,8 @@ namespace SalesManager.Repository
                                 VariantID = sqlDataReader.GetInt32(sqlDataReader.GetOrdinal("VariantID")),
                                 SKU = sqlDataReader.GetString(sqlDataReader.GetOrdinal("SKU")),
                                 UnitOfMeasure = sqlDataReader.GetString(sqlDataReader.GetOrdinal("UnitOfMeasure")),
+                                ContentUnit = sqlDataReader["ContentUnit"] as string,
+                                UnitsPerPackage = sqlDataReader["UnitsPerPackage"] as int?,
                                 Size = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Size")),
                                 Color = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Color")),
                                 StockQuantity = sqlDataReader.GetInt32(sqlDataReader.GetOrdinal("StockQuantity")),
@@ -474,6 +495,8 @@ namespace SalesManager.Repository
                                 VariantID = sqlDataReader.GetInt32(sqlDataReader.GetOrdinal("VariantID")),
                                 SKU = sqlDataReader.GetString(sqlDataReader.GetOrdinal("SKU")),
                                 UnitOfMeasure = sqlDataReader.GetString(sqlDataReader.GetOrdinal("UnitOfMeasure")),
+                                ContentUnit = sqlDataReader["ContentUnit"] as string,
+                                UnitsPerPackage = sqlDataReader["UnitsPerPackage"] as int?,
                                 Size = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Size")),
                                 Color = sqlDataReader.GetString(sqlDataReader.GetOrdinal("Color")),
                                 StockQuantity = sqlDataReader.GetInt32(sqlDataReader.GetOrdinal("StockQuantity")),
