@@ -2,7 +2,7 @@
 
 **SalesCore** is a Windows desktop app for clothing stores. It tracks stock by size, color and selling unit, records sales and returns in SQL Server, and prints invoices and receipts through SAP Crystal Reports.
 
-[Getting started](#getting-started) · [Demo accounts](#demo-accounts) · [Quick demo](#quick-demo) · [Screenshots](#screenshots) · [Team](#team)
+[Getting started](#getting-started) · [Demo accounts](#demo-accounts) · [Quick demo](#quick-demo) · [Final defense flow](docs/FINAL_DEMO_FLOW.md) · [Screenshots](#screenshots) · [Team](#team)
 
 ## Demo accounts
 
@@ -260,7 +260,7 @@ The same tests run automatically on GitHub for every push and pull request (see 
 
 ### Presentation docs
 
-Use the [quick demo](#quick-demo) for the current Manager and Crystal Reports workflows. Earlier progress scripts may show older button labels or permissions.
+Start with the [15-minute final defense flow](docs/FINAL_DEMO_FLOW.md). It covers all 22 requirements, with four presenter handoffs, expected results and an eight-minute version. Earlier progress scripts may show older button labels or permissions.
 
 * [docs/PROGRESS_PRESENTATION_SCRIPT.md](docs/PROGRESS_PRESENTATION_SCRIPT.md) — complete 15-minute progress walkthrough: add a product, variant, stock and customer, make a sale, take a return, open the reports and Crystal, with a requirement-by-requirement cheat sheet.
 * [docs/PROGRESS_REPORT_WALKTHROUGH.md](docs/PROGRESS_REPORT_WALKTHROUGH.md) — 8-minute progress-report script with exact clicks and printable cheat card.
