@@ -20,7 +20,7 @@ namespace SalesManager_Debug.UI
         private readonly TextBox txtCount = new() { PlaceholderText = "Whole number" };
         private readonly Label preview = new() { BackColor = Color.AliceBlue, ForeColor = Color.MidnightBlue,
             TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(10, 0, 10, 0) };
-        private bool packaged => cmbUnit.Text is "Pack" or "Box";
+        private bool packaged => cmbUnit.SelectedItem is "Pack" or "Box";
         private int? packageCount => packaged && int.TryParse(txtCount.Text, out int n) && n > 0 ? n : null;
         private bool _isEditMode = false;
 
@@ -89,15 +89,16 @@ namespace SalesManager_Debug.UI
             void RefreshUnit(object? sender, EventArgs args)
             {
                 count.Visible = content.Visible = cmbContent.Visible = txtCount.Visible = packaged;
-                if (cmbUnit.SelectedIndex < 0)
+                if (cmbUnit.SelectedItem is not string selectedUnit)
                 {
                     btnSaveVariant.Enabled = false;
                     preview.Text = "Select how you sell this SKU: Piece for one garment, Pair for socks or shoes, Set for an outfit, or Pack / Box for packaged stock.";
                     return;
                 }
-                string name = cmbUnit.Text.ToLowerInvariant();
+                string name = selectedUnit.ToLowerInvariant();
                 string plural = name == "box" ? "boxes" : name + "s";
-                count.Text = $"Count per {name}";
+                string inside = (cmbContent.SelectedItem as string)?.ToLowerInvariant() ?? "";
+                count.Text = inside.Length == 0 ? $"Count per {name}" : $"{cmbContent.SelectedItem}s per {name}";
                 label15.Text = $"Cost per {name}";
                 label14.Text = $"Selling price per {name}";
                 label4.Text = $"Stock ({plural})";
@@ -105,10 +106,11 @@ namespace SalesManager_Debug.UI
                 btnSaveVariant.Enabled = !packaged || (packageCount.HasValue && cmbContent.SelectedIndex >= 0);
                 if (!btnSaveVariant.Enabled)
                 {
-                    preview.Text = $"Check the label on one {name}. Select what it contains and enter the exact count.\nStock and prices refer to whole {plural}.";
+                    preview.Text = inside.Length == 0
+                        ? $"Select what one {name} contains and enter the exact count.\nStock and prices refer to whole {plural}."
+                        : $"Enter the number of {inside}s in one {name}.\nStock and prices refer to whole {plural}.";
                     return;
                 }
-                string inside = cmbContent.Text.ToLowerInvariant();
                 string Amount(long n) => $"{n:N0} {inside}{(n == 1 ? "" : "s")}";
                 string example = packaged ? $"1 {name} = {Amount(packageCount!.Value)}"
                     : name == "pair" ? "Pair: two matching items, such as socks or shoes"
@@ -122,7 +124,12 @@ namespace SalesManager_Debug.UI
                 }
                 preview.Text = example + (!cmbUnit.Enabled ? "\nUnit locked by stock or history. Use a new SKU for a different unit." : "");
             }
-            foreach (Control input in new Control[] { cmbUnit, cmbContent, txtCount, txtSellingPrice, txtStockQuantity })
+            foreach (var dropdown in new[] { cmbUnit, cmbContent })
+            {
+                dropdown.SelectedIndexChanged += RefreshUnit;
+                dropdown.DropDownClosed += RefreshUnit;
+            }
+            foreach (var input in new[] { txtCount, txtSellingPrice, txtStockQuantity })
                 input.TextChanged += RefreshUnit;
             RefreshUnit(null, EventArgs.Empty);
             cmbSize.DataSource = Enum.GetValues(typeof(ProductVariantModel.SizeOption));
