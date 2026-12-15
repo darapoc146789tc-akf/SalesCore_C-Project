@@ -149,11 +149,24 @@ namespace SalesManager.UI
                             Row(36, "btnAdjustStock", "btnRefresh", "", "");
                         else
                             Row(36, "btnAddProduct", "btnEditProduct", "btnDeleteProduct", "btnRefresh");
-                        Row(26, "label4");
-                        int bottom = screen is ProductMaintenanceControls ? D(48) : 0;
-                        Place(grids[1], gap, top, width, height - top - bottom);
-                        top = height - D(36);
-                        if (bottom > 0) Row(36, "btnAddVariant", "btnEditVariant", "btnDeleteVariant", "");
+                        if (screen is ProductMaintenanceControls)
+                        {
+                            var heading = (Label)screen.Controls["label4"]!;
+                            heading.AutoSize = false;
+                            heading.AutoEllipsis = true;
+                            heading.TextAlign = ContentAlignment.MiddleLeft;
+                            int buttonWidth = D(145);
+                            Place(heading, gap, top, width - 3 * (buttonWidth + gap), D(36));
+                            int left = gap + width - 3 * buttonWidth - 2 * gap;
+                            foreach (var name in new[] { "btnAddVariant", "btnEditVariant", "btnDeleteVariant" })
+                            {
+                                Place(screen.Controls[name]!, left, top, buttonWidth, D(36));
+                                left += buttonWidth + gap;
+                            }
+                            top += D(44);
+                        }
+                        else Row(26, "label4");
+                        Place(grids[1], gap, top, width, height - top);
                         break;
                     case PointOfSalesControls:
                         int side = D(296);

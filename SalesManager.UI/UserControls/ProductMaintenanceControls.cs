@@ -8,6 +8,7 @@ namespace SalesManager.UI
     public partial class ProductMaintenanceControls : UserControl
     {
         private readonly ProductController _productController;
+        private ProductModel? _selectedProduct;
 
         public ProductMaintenanceControls()
         {
@@ -33,17 +34,12 @@ namespace SalesManager.UI
         {
             List<ProductModel> products = searchedProducts ?? await _productController.GetProductsAsync();
 
-            int productIdToLoadVariants = -1;
+            if (IsDisposed) return;
+            tblProductMaster.DataSource = products;
             if (products.Any())
             {
-                tblProductMaster.DataSource = products;
                 tblProductMaster.Columns["ProductID"].HeaderText = "Product ID";
                 tblProductMaster.Columns["ProductName"].HeaderText = "Product Name";
-
-                productIdToLoadVariants = products[0].ProductID;
-                tblProductMaster.Rows[0].Selected = true;
-
-                await LoadProductVariants(productIdToLoadVariants);
             }
             else if (searchedProducts != null)
             {
@@ -55,6 +51,11 @@ namespace SalesManager.UI
         private async Task LoadProductVariants(int productId)
         {
             List<ProductVariantModel> productVariants = await _productController.GetProductVariantsAsync(productId);
+            if (IsDisposed || _selectedProduct?.ProductID != productId) return;
+            label4.Text = productVariants.Count == 0
+                ? $"No variants for {_selectedProduct.ProductName} · Choose Add Variant to create one"
+                : $"Product variants ({productVariants.Count}) · {_selectedProduct.ProductName}";
+            btnEditVariant.Enabled = btnDeleteVariant.Enabled = productVariants.Count > 0;
             tblProductVariants.DataSource = productVariants;
             tblProductVariants.Columns["VariantID"].HeaderText = "Variant ID";
             tblProductVariants.Columns["ProductID"].HeaderText = "Product ID";
@@ -66,18 +67,27 @@ namespace SalesManager.UI
             tblProductVariants.Columns["SellingPrice"].DefaultCellStyle.Format = "C2";
         }
 
-        private async void tblProductMaster_CellClick(object sender, DataGridViewCellEventArgs e)
+        private async void tblProductMaster_CurrentCellChanged(object? sender, EventArgs e)
         {
-            if (e.RowIndex < 0) return;
+            if (Disposing || IsDisposed) return;
+            var product = tblProductMaster.CurrentRow?.DataBoundItem as ProductModel;
+            if (ReferenceEquals(_selectedProduct, product)) return;
+            _selectedProduct = product;
+            tblProductVariants.DataSource = null;
+            btnEditVariant.Enabled = btnDeleteVariant.Enabled = false;
+            btnAddVariant.Enabled = product != null;
+            label4.Text = product == null ? "Product variants · Select a product" : $"Loading variants for {product.ProductName}…";
+            if (product == null) return;
 
             try
             {
-                int selectedProductID = tblProductMaster.Rows[e.RowIndex].Cells["ProductID"].Value is int ID ? ID : -1;
-                await LoadProductVariants(selectedProductID);
+                await LoadProductVariants(product.ProductID);
             }
             catch (Exception ex)
             {
-                await LoggerUtil.Instance.LogExceptionAsync(ex, $"Error loading variants after product click (RowIndex: {e.RowIndex}).");
+                if (IsDisposed || product != _selectedProduct) return;
+                label4.Text = "Could not load variants · Click Refresh to retry";
+                await LoggerUtil.Instance.LogExceptionAsync(ex, $"Error loading variants for product {product.ProductID}.");
                 MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }

@@ -3,12 +3,36 @@ using SalesManager.Util;
 
 namespace SalesManager.UI
 {
-    // SAP Crystal Reports only runs on .NET Framework, so the Crystal version
-    // of a sale's report opens in a small companion viewer
-    // (SalesManager.CrystalViewer) placed next to this app. This helper is
-    // shared by Sales History and the Point of Sale screen.
+    // The .NET Framework viewer runs outside WinForms' owned-window lifecycle.
     internal static class CrystalReportLauncher
     {
+        // Only the UI thread starts viewers or ends a session.
+        private static readonly List<Process> viewers = new();
+
+        internal static void CloseSessionReports()
+        {
+            foreach (var viewer in viewers)
+            {
+                try
+                {
+                    if (viewer.HasExited) continue;
+                    // A report may still be loading or have a modal print dialog open.
+                    if (!viewer.CloseMainWindow() || !viewer.WaitForExit(1000))
+                    {
+                        viewer.Kill();
+                        viewer.WaitForExit(1000);
+                    }
+                }
+                catch (InvalidOperationException) when (viewer.HasExited) { }
+                catch (System.ComponentModel.Win32Exception ex)
+                {
+                    _ = LoggerUtil.Instance.LogExceptionAsync(ex, "Could not close a Crystal viewer.");
+                }
+                finally { viewer.Dispose(); }
+            }
+            viewers.Clear();
+        }
+
         internal static void Open(int saleId) => Launch($"--sale-id={saleId}");
         internal static void OpenRefund(int returnId) => Launch($"--return-id={returnId}");
         internal static void OpenSummary(Action<BinaryWriter> write) => Launch("--summary", write);
@@ -43,7 +67,14 @@ namespace SalesManager.UI
                 startInfo.Environment[ConfigurationUtil.CONNECTION_STRING_ENVIRONMENT_VARIABLE] =
                     ConfigurationUtil.GetConnectionString();
 
-                using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Could not open Crystal Reports.");
+                viewers.RemoveAll(viewer =>
+                {
+                    if (!viewer.HasExited) return false;
+                    viewer.Dispose();
+                    return true;
+                });
+                var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Could not open Crystal Reports.");
+                viewers.Add(process);
                 if (write != null)
                 {
                     using var writer = new BinaryWriter(process.StandardInput.BaseStream);

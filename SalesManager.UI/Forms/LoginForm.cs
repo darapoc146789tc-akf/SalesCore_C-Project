@@ -124,31 +124,27 @@ namespace SalesManager.UI
                 txtUsername.Clear();
                 txtPassword.Clear();
 
-                if (validatedUser.Role is Roles.Admin or Roles.Manager)
+                using Form dashboard = validatedUser.Role switch
                 {
-                    using (AdminNavigationForm adminNavigationForm = new AdminNavigationForm())
-                    {
-                        Hide();
-                        if (adminNavigationForm.ShowDialog() == DialogResult.OK)
-                        {
-                            Show();
-                        }
-                    }
+                    Roles.Admin or Roles.Manager => new AdminNavigationForm(),
+                    Roles.Cashier => new CashierNavigationForm(),
+                    _ => throw new InvalidOperationException("User role is not recognized.")
+                };
+                Hide();
+                try
+                {
+                    dashboard.ShowDialog();
                 }
-                else if (validatedUser.Role.Equals("Cashier"))
+                finally
                 {
-                    using (CashierNavigationForm cashierNavigationForm = new CashierNavigationForm())
+                    SessionUtil.Instance.Logout();
+                    CrystalReportLauncher.CloseSessionReports();
+                    if (!IsDisposed && !Disposing)
                     {
-                        Hide();
-                        if (cashierNavigationForm.ShowDialog() == DialogResult.OK)
-                        {
-                            Show();
-                        }
+                        Show();
+                        txtUsername.Focus();
+                        inactivityTimer.Start();
                     }
-                }
-                else
-                {
-                    throw new InvalidOperationException("User role is not recognized.");
                 }
             }
             catch (InvalidCredentialsException ex)

@@ -58,7 +58,7 @@
             label4.Name = "label4";
             label4.Size = new Size(164, 38);
             label4.TabIndex = 23;
-            label4.Text = "Variant List:";
+            label4.Text = "Product variants";
             // 
             // label3
             // 
@@ -69,7 +69,7 @@
             label3.Name = "label3";
             label3.Size = new Size(163, 38);
             label3.TabIndex = 22;
-            label3.Text = "Master List:";
+            label3.Text = "Products · Select a row to see its variants below";
             // 
             // tblProductVariants
             // 
@@ -156,7 +156,7 @@
             tblProductMaster.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             tblProductMaster.Size = new Size(1435, 292);
             tblProductMaster.TabIndex = 15;
-            tblProductMaster.CellClick += tblProductMaster_CellClick;
+            tblProductMaster.CurrentCellChanged += tblProductMaster_CurrentCellChanged;
             // 
             // btnAddProduct
             // 
