@@ -260,7 +260,7 @@ The same tests run automatically on GitHub for every push and pull request (see 
 
 ### Presentation docs
 
-Start with the [15-minute final defense flow](docs/FINAL_DEMO_FLOW.md). It covers all 22 requirements, with four presenter handoffs, expected results and an eight-minute version. Earlier progress scripts may show older button labels or permissions.
+Use the [four-person speaking script](docs/FOUR_PERSON_SCRIPT.md) for the 15-minute defense. It includes each presenter's lines, screen cues, handoffs and practice questions. The [demo flow](docs/FINAL_DEMO_FLOW.md) covers all 22 requirements, the SQL verification query and an eight-minute version. Earlier progress scripts may show older button labels or permissions.
 
 * [docs/PROGRESS_PRESENTATION_SCRIPT.md](docs/PROGRESS_PRESENTATION_SCRIPT.md) — complete 15-minute progress walkthrough: add a product, variant, stock and customer, make a sale, take a return, open the reports and Crystal, with a requirement-by-requirement cheat sheet.
 * [docs/PROGRESS_REPORT_WALKTHROUGH.md](docs/PROGRESS_REPORT_WALKTHROUGH.md) — 8-minute progress-report script with exact clicks and printable cheat card.
